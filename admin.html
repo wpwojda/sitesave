@@ -289,7 +289,16 @@ const ADMIN_SVC = '35301022-bad9-4bdd-bd24-c1e478f0e2d2'; // admin@sitesave.co.u
 const FREE_LIMIT = 50;
 const PRO_LIMIT = 250;
 const UNLIMITED_FROM = new Date('2099-01-01T00:00:00Z'); // Pro date of 2099 = unlimited account
-const sb = supabase.createClient(SUPA_URL, SUPA_KEY);
+// Shares your normal Sitesave sign-in with the main app (same storage key as app.js)
+const sb = supabase.createClient(SUPA_URL, SUPA_KEY, {
+  auth: {
+    storage: window.localStorage,
+    storageKey: 'sitesave-auth',
+    autoRefreshToken: true,
+    persistSession: true,
+    detectSessionInUrl: false,
+  }
+});
 
 // ── Theme ────────────────────────────────────────────────
 const html = document.documentElement;
@@ -336,14 +345,17 @@ function setRefreshLoading(on) {
 async function loadAll() {
   setRefreshLoading(true);
 
-  // Sign in as admin service account
-  const { data: { session }, error: signInErr } = await sb.auth.signInWithPassword({
-    email: 'admin@sitesave.co.uk',
-    password: 'S0l1d_Ch1p5!'
-  });
+  // Use your own Sitesave sign-in — no password stored in this file
+  const { data: { session } } = await sb.auth.getSession();
 
-  if (signInErr || !session) {
-    document.getElementById('t-users').innerHTML = `<tr><td colspan="4" class="error-msg">Auth failed: ${signInErr?.message || 'No session'}</td></tr>`;
+  if (!session) {
+    document.getElementById('t-users').innerHTML = `<tr><td colspan="4" class="error-msg">Not signed in. <a href="/" style="color:inherit;text-decoration:underline;">Sign in to Sitesave</a> with your owner account, then come back and press Refresh.</td></tr>`;
+    setRefreshLoading(false);
+    return;
+  }
+
+  if (session.user.id !== OWNER_ID) {
+    document.getElementById('t-users').innerHTML = `<tr><td colspan="4" class="error-msg">Signed in as ${session.user.email}. This page only works with the owner account.</td></tr>`;
     setRefreshLoading(false);
     return;
   }
@@ -359,8 +371,8 @@ async function loadAll() {
   // Fetch user emails
   const { data: authUsers } = await sb.rpc('get_admin_users');
 
-  // Fetch Pro profiles to count active paid users
-  const { data: profiles } = await sb.from('profiles').select('id, pro_expires_at');
+  // Pro dates come from get_admin_users (already includes pro_expires_at)
+  const profiles = (authUsers || []).map(u => ({ id: u.id, pro_expires_at: u.pro_expires_at }));
   const now = new Date();
 
   // Work out each user's tier from their Pro date: unlimited / pro / free
