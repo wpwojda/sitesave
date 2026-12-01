@@ -287,6 +287,8 @@ const SUPA_KEY = 'sb_publishable_kA_g7YByIjz8_pQ400zmCg_cJSl6ls8';
 const OWNER_ID  = 'edd41b56-a71e-4146-95d6-848cdec0bd50'; // wpwojda@gmail.com
 const ADMIN_SVC = '35301022-bad9-4bdd-bd24-c1e478f0e2d2'; // admin@sitesave.co.uk
 const FREE_LIMIT = 50;
+const PRO_LIMIT = 250;
+const UNLIMITED_FROM = new Date('2099-01-01T00:00:00Z'); // Pro date of 2099 = unlimited account
 const sb = supabase.createClient(SUPA_URL, SUPA_KEY);
 
 // ── Theme ────────────────────────────────────────────────
@@ -360,7 +362,21 @@ async function loadAll() {
   // Fetch Pro profiles to count active paid users
   const { data: profiles } = await sb.from('profiles').select('id, pro_expires_at');
   const now = new Date();
-  const paidCount = (profiles || []).filter(p => p.id !== ADMIN_SVC && p.id !== OWNER_ID && p.pro_expires_at && new Date(p.pro_expires_at) > now).length;
+
+  // Work out each user's tier from their Pro date: unlimited / pro / free
+  const tierMap = {};
+  (profiles || []).forEach(p => {
+    if (!p.pro_expires_at) return;
+    const exp = new Date(p.pro_expires_at);
+    if (exp >= UNLIMITED_FROM) tierMap[p.id] = 'unlimited';
+    else if (exp > now) tierMap[p.id] = 'pro';
+  });
+  const tierOf = uid => tierMap[uid] || 'free';
+  const limitOf = uid => tierOf(uid) === 'pro' ? PRO_LIMIT : FREE_LIMIT;
+
+  // Paid users = active Pro only (unlimited accounts were given access, not paid)
+  const paidCount = Object.entries(tierMap)
+    .filter(([uid, tier]) => tier === 'pro' && uid !== ADMIN_SVC && uid !== OWNER_ID).length;
 
   // Aggregate bookmarks by user — exclude admin service account
   const userMap = {};
@@ -371,12 +387,12 @@ async function loadAll() {
     if (s.created_at < userMap[s.user_id].earliest) userMap[s.user_id].earliest = s.created_at;
   });
 
-  // Metrics — exclude owner from "at limit" count
+  // Metrics — "at limit" counts free users only (potential paid converts)
   const totalUsers = Object.keys(userMap).length;
   const totalSaves = (saves || []).filter(s => s.user_id !== ADMIN_SVC).length;
   const avg = totalUsers > 0 ? (totalSaves / totalUsers).toFixed(1) : 0;
   const atLimit = Object.entries(userMap)
-    .filter(([uid, data]) => uid !== OWNER_ID && data.count >= FREE_LIMIT).length;
+    .filter(([uid, data]) => uid !== OWNER_ID && tierOf(uid) === 'free' && data.count >= FREE_LIMIT).length;
   const oneWeekAgo = new Date(Date.now() - 7*24*60*60*1000).toISOString();
   const weekSaves = (saves || []).filter(s => s.user_id !== ADMIN_SVC && s.created_at > oneWeekAgo).length;
   const estStorageMB = (totalSaves * 140 / 1024).toFixed(0);
@@ -405,19 +421,26 @@ async function loadAll() {
   document.getElementById('t-users').innerHTML = sorted.map(([uid, data]) => {
     const email = emailMap[uid] || uid.slice(0,8) + '…';
     const isOwner = uid === OWNER_ID;
-    const atLim = data.count >= FREE_LIMIT;
+    const tier = tierOf(uid);
+    const noLimit = isOwner || tier === 'unlimited';
+    const limit = limitOf(uid);
+    const atLim = !noLimit && data.count >= limit;
     const disposable = isDisposable(email);
     const badge = isOwner
       ? '<span class="badge badge-blue">Owner</span>'
-      : atLim
-        ? '<span class="badge badge-warn">At limit</span>'
-        : '<span class="badge badge-ok">Active</span>';
+      : tier === 'unlimited'
+        ? '<span class="badge badge-blue">Unlimited</span>'
+        : atLim
+          ? '<span class="badge badge-warn">At limit</span>'
+          : tier === 'pro'
+            ? '<span class="badge badge-blue">Pro</span>'
+            : '<span class="badge badge-ok">Active</span>';
     const dispFlag = disposable
       ? ' <span title="Disposable email domain" style="font-size:11px;color:var(--warn);font-family:\'Geist Mono\',monospace;cursor:default;">⚠ disposable</span>'
       : '';
     return `<tr>
       <td class="email">${email}${dispFlag}</td>
-      <td class="mono ${atLim && !isOwner ? 'at-limit' : ''}">${data.count}${isOwner ? '' : ' / ' + FREE_LIMIT}</td>
+      <td class="mono ${atLim ? 'at-limit' : ''}">${data.count}${noLimit ? '' : ' / ' + limit}</td>
       <td>${badge}</td>
       <td class="mono">${fmt(data.earliest)}</td>
     </tr>`;
