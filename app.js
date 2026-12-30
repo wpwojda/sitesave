@@ -106,6 +106,13 @@ async function init() {
     window._autoOpenForgot = true;
   }
 
+  // "Get Pro now" coming from upgrade.html for a signed-out visitor
+  if (_params.get('pro') === '1') {
+    history.replaceState(null, '', window.location.pathname);
+    setProIntent();
+    window._autoOpenProSignup = true;
+  }
+
   // Register auth state listener — must be before any early returns so events
   // from verifyOtp/updateUser on this tab are always caught.
   sb.auth.onAuthStateChange(async (event, session) => {
@@ -199,6 +206,10 @@ async function init() {
       delete window._autoOpenForgot;
       setTimeout(() => { openAuthModal('forgot'); }, 100);
     }
+    if (window._autoOpenProSignup) {
+      delete window._autoOpenProSignup;
+      setTimeout(() => { openAuthModal('signup'); }, 100);
+    }
   }
   window._initComplete = true;
 }
@@ -247,11 +258,40 @@ async function enterApp() {
   await loadCollections();
   await loadBookmarks();
   await loadProStatus();
+  // Came here via "Get Pro now"? Carry on to checkout instead of the library
+  if (takeProIntent()) {
+    window.location.href = 'upgrade.html?checkout=1';
+    return;
+  }
   render(); // refresh save counter now that tier is known
   const uid = CURRENT_USER?.id;
   const seenOnboarding = uid ? localStorage.getItem(`sitesave-onboarded-${uid}`) : localStorage.getItem('sitesave-onboarded');
   if (!seenOnboarding && BM.length === 0) setTimeout(startOnboarding, 800);
   else if (window.innerWidth > 640) setTimeout(showKeyboardHint, 1000);
+}
+
+// ── GET PRO NOW (sign up, then straight to checkout) ─────────
+// Remembers that the visitor wanted Pro, so after sign-up / sign-in
+// (including the Google redirect) they land on checkout, not the library.
+const PRO_INTENT_KEY = 'sitesave-pro-intent';
+const PRO_INTENT_MAX_AGE = 60 * 60 * 1000; // forget after 1 hour
+
+function setProIntent() {
+  try { localStorage.setItem(PRO_INTENT_KEY, String(Date.now())); } catch (e) {}
+}
+
+function takeProIntent() {
+  try {
+    const t = Number(localStorage.getItem(PRO_INTENT_KEY));
+    localStorage.removeItem(PRO_INTENT_KEY);
+    return !!t && (Date.now() - t) < PRO_INTENT_MAX_AGE;
+  } catch (e) { return false; }
+}
+
+function startProSignup() {
+  if (CURRENT_USER) { window.location.href = 'upgrade.html?checkout=1'; return; }
+  setProIntent();
+  openAuthModal('signup');
 }
 
 // ── PRO STATUS ────────────────────────────────────────────────

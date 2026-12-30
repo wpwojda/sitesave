@@ -127,6 +127,20 @@
     .faq-q { font-size: 14px; font-weight: 500; color: var(--text); margin-bottom: 5px; }
     .faq-a { font-size: 14px; color: var(--text2); line-height: 1.6; }
 
+    /* Account status (shown when signed in as Pro / unlimited) */
+    .pro-status {
+      display: flex; align-items: flex-start; gap: 10px;
+      padding: 14px 16px; margin-bottom: 16px;
+      background: var(--bg2); border: 1px solid var(--accent);
+      border-radius: 8px; font-size: 14px; color: var(--text2); line-height: 1.5;
+    }
+    .pro-status strong { color: var(--text); font-weight: 500; }
+    .pro-status.hidden, .upgrade-cta.hidden { display: none; }
+    .upgrade-cta-note {
+      font-size: 12px; color: var(--text3); text-align: center;
+      margin-top: 10px; line-height: 1.5;
+    }
+
     @media (max-width: 480px) {
       .upgrade-title { font-size: 28px; }
       .price-amount { font-size: 36px; }
@@ -199,9 +213,13 @@
       </li>
     </ul>
 
-    <a class="upgrade-cta" href="https://www.creem.io/payment/prod_2EgkMH8dl5FprCphL6KTyk" id="upgrade-btn">
-      Get Sitesave Pro →
+    <div class="pro-status hidden" id="pro-status"></div>
+
+    <!-- Signed-out visitors go to sign-up first; the script below updates this link -->
+    <a class="upgrade-cta" href="index.html?pro=1" id="upgrade-btn">
+      Create account &amp; get Pro →
     </a>
+    <div class="upgrade-cta-note" id="upgrade-note">You'll create a free account first, then go straight to checkout.</div>
   </div>
 
   <div class="guarantee">
@@ -270,31 +288,68 @@ function toggleTheme() {
     document.documentElement.dataset.theme = 'dark';
 })();
 
-// Pass user email to Creem checkout if available
-(async function() {
-  try {
-    const { createClient } = supabase;
-  } catch(e) { return; }
-})();
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
-(async function() {
+(async function () {
+  const CHECKOUT_BASE = 'https://www.creem.io/payment/prod_2EgkMH8dl5FprCphL6KTyk';
+  const UNLIMITED_FROM = new Date('2099-01-01T00:00:00Z');
+  const btn    = document.getElementById('upgrade-btn');
+  const note   = document.getElementById('upgrade-note');
+  const status = document.getElementById('pro-status');
+  const autoCheckout = new URLSearchParams(window.location.search).get('checkout') === '1';
+  if (autoCheckout) history.replaceState(null, '', window.location.pathname);
+
   try {
-    const SUPA_URL = 'https://rrosyexsujynvykdjrlp.supabase.co';
-    const SUPA_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJyb3N5ZXhzdWp5bnZ5a2RqcmxwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzk0NzkwNjAsImV4cCI6MjA5NTA1NTA2MH0.9oo-WeyULtRPCMmrfm0VJrl9e_OQh9cJlIkfA_bSiFI';
-    const sb = supabase.createClient(SUPA_URL, SUPA_KEY);
+    // Same key and sign-in storage as app.js, so we see the user's existing sign-in
+    const sb = supabase.createClient(
+      'https://rrosyexsujynvykdjrlp.supabase.co',
+      'sb_publishable_kA_g7YByIjz8_pQ400zmCg_cJSl6ls8',
+      { auth: { storage: window.localStorage, storageKey: 'sitesave-auth',
+                autoRefreshToken: true, persistSession: true, detectSessionInUrl: false } }
+    );
     const { data: { session } } = await sb.auth.getSession();
-    if (session?.user?.email) {
-      const btn = document.getElementById('upgrade-btn');
-      const base = 'https://www.creem.io/payment/prod_2EgkMH8dl5FprCphL6KTyk';
-      const params = new URLSearchParams({
-        prefilled_email: session.user.email,
-        metadata_user_id: session.user.id,
-      });
-      btn.href = `${base}?${params.toString()}`;
+    if (!session?.user) return; // signed out: keep the "Create account & get Pro" link
+
+    // Signed in: work out their tier from their Pro date
+    const { data } = await sb.rpc('get_my_profile');
+    const expires = data?.[0]?.pro_expires_at ? new Date(data[0].pro_expires_at) : null;
+    const fmt = d => d.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+
+    // Checkout link carries the account ID so the payment lands on this account
+    const params = new URLSearchParams();
+    params.set('metadata[user_id]', session.user.id);
+    params.set('metadata[email]', session.user.email || '');
+    const checkoutUrl = `${CHECKOUT_BASE}?${params.toString()}`;
+
+    if (expires && expires >= UNLIMITED_FROM) {
+      // Unlimited: nothing to buy
+      status.innerHTML = '<span><strong>You have unlimited access.</strong> There\'s nothing to buy, so enjoy saving.</span>';
+      status.classList.remove('hidden');
+      btn.textContent = 'Back to your library →';
+      btn.href = 'index.html';
+      note.textContent = '';
+      return;
     }
-  } catch(e) { /* no session, link works without prefill */ }
+
+    if (expires && expires > new Date()) {
+      // Already Pro: show status; paying again adds a year on top (no auto-redirect)
+      status.innerHTML = `<span><strong>You're already Pro</strong> until ${fmt(expires)}.</span>`;
+      status.classList.remove('hidden');
+      btn.textContent = 'Extend by another year →';
+      btn.href = checkoutUrl;
+      note.textContent = `Your extra year starts after ${fmt(expires)}, so no days are lost.`;
+      return;
+    }
+
+    // Free (or expired): go to checkout
+    btn.textContent = 'Get Sitesave Pro →';
+    btn.href = checkoutUrl;
+    note.textContent = `Signed in as ${session.user.email}. Pro is added to this account.`;
+    if (autoCheckout) window.location.replace(checkoutUrl);
+  } catch (e) {
+    /* If anything fails, the link still works for signed-out visitors */
+  }
 })();
 </script>
 
