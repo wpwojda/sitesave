@@ -62,7 +62,9 @@ let S = { filter: 'all', sort: 'newest', editId: null, color: '#111110' };
 // ── SAVE LIMITS ───────────────────────────────────────────────
 const FREE_SAVE_LIMIT = 50;
 const PRO_SAVE_LIMIT  = 250;
-const UNLIMITED_USERS = ['edd41b56-a71e-4146-95d6-848cdec0bd50', 'f282a5b1-13fe-4422-b5bc-5af14c557b79', '2e34c237-0a98-4bd4-b173-bb68a73f0518'];
+// Unlimited accounts are set in Supabase: a Pro date of 2099-01-01 or later = unlimited
+const UNLIMITED_FROM = new Date('2099-01-01T00:00:00Z');
+let CURRENT_USER_IS_UNLIMITED = false;
 let CURRENT_USER_IS_PRO = false;
 let CURRENT_USER_PRO_EXPIRES = null;
 
@@ -245,6 +247,7 @@ async function enterApp() {
   await loadCollections();
   await loadBookmarks();
   await loadProStatus();
+  render(); // refresh save counter now that tier is known
   const uid = CURRENT_USER?.id;
   const seenOnboarding = uid ? localStorage.getItem(`sitesave-onboarded-${uid}`) : localStorage.getItem('sitesave-onboarded');
   if (!seenOnboarding && BM.length === 0) setTimeout(startOnboarding, 800);
@@ -254,15 +257,15 @@ async function enterApp() {
 // ── PRO STATUS ────────────────────────────────────────────────
 async function loadProStatus() {
   if (!CURRENT_USER) return;
-  const isUnlimited = UNLIMITED_USERS.includes(CURRENT_USER.id);
-  if (isUnlimited) { CURRENT_USER_IS_PRO = true; updateProBadge(); updateGetProButton(); return; }
   const { data } = await sb.rpc('get_my_profile');
   if (data && data.length > 0 && data[0].pro_expires_at) {
     const expiry = new Date(data[0].pro_expires_at);
     CURRENT_USER_PRO_EXPIRES = expiry;
     CURRENT_USER_IS_PRO = expiry > new Date();
+    CURRENT_USER_IS_UNLIMITED = expiry >= UNLIMITED_FROM;
   } else {
     CURRENT_USER_IS_PRO = false;
+    CURRENT_USER_IS_UNLIMITED = false;
     CURRENT_USER_PRO_EXPIRES = null;
   }
   updateProBadge();
@@ -290,7 +293,7 @@ function updateGetProButton() {
 
 
 function getActiveLimit() {
-  if (UNLIMITED_USERS.includes(CURRENT_USER?.id)) return Infinity;
+  if (CURRENT_USER_IS_UNLIMITED) return Infinity;
   return CURRENT_USER_IS_PRO ? PRO_SAVE_LIMIT : FREE_SAVE_LIMIT;
 }
 
@@ -303,7 +306,7 @@ function updateProNudge() {
   if (!nudge || !nudgeText) return;
 
   // Don't show nudge to unlimited users, Pro users, or if dismissed this session
-  const isUnlimited = UNLIMITED_USERS.includes(CURRENT_USER?.id);
+  const isUnlimited = CURRENT_USER_IS_UNLIMITED;
   if (isUnlimited || CURRENT_USER_IS_PRO) { nudge.style.display = 'none'; return; }
 
   const count = BM.length;
@@ -599,6 +602,7 @@ async function signOut() {
   _authHandled = false;
   CURRENT_USER_IS_PRO = false;
   CURRENT_USER_PRO_EXPIRES = null;
+  CURRENT_USER_IS_UNLIMITED = false;
   document.getElementById('logo-pro-badge')?.classList.remove('visible');
   document.getElementById('btn-get-pro')?.classList.add('hidden');
   document.getElementById('get-pro-div')?.classList.add('hidden');
@@ -638,6 +642,7 @@ async function deleteAccount() {
     _authHandled = false;
     CURRENT_USER_IS_PRO = false;
     CURRENT_USER_PRO_EXPIRES = null;
+    CURRENT_USER_IS_UNLIMITED = false;
     localStorage.removeItem('sitesave-auth');
     await sb.auth.signOut({ scope: 'local' });
     CURRENT_USER = null;
@@ -1781,7 +1786,7 @@ function openModal(id = null) {
   // Save limit check (only for new saves, not edits)
   const limitWarn = document.getElementById('save-limit-warn');
   const saveBtn = document.getElementById('btn-save-modal');
-  const isUnlimited = UNLIMITED_USERS.includes(CURRENT_USER?.id);
+  const isUnlimited = CURRENT_USER_IS_UNLIMITED;
   const activeLimit = getActiveLimit();
   const atLimit = !id && !isUnlimited && BM.length >= activeLimit;
   if (limitWarn) {
