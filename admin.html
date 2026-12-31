@@ -262,9 +262,15 @@
           </div>
 
           <div class="input-item">
-            <div class="input-label">Pro price (yearly, £)</div>
-            <input type="number" class="num-input" id="n-price" min="1" max="500" step="1" value="25" oninput="calc()">
-            <div class="input-tip">Yearly payment for Pro. Revenue = paid users × this price. For yearly view, this is total revenue assuming all paid users converted within that year.</div>
+            <div class="input-label">Pro price (yearly, $)</div>
+            <input type="number" class="num-input" id="n-price" min="1" max="500" step="1" value="31" oninput="calc()">
+            <div class="input-tip">What Creem charges for a year of Pro, in US dollars. It's converted to pounds using the rate below. Revenue = paid users × this price.</div>
+          </div>
+
+          <div class="input-item">
+            <div class="input-label">Dollar to pound rate</div>
+            <input type="number" class="num-input" id="n-fx" min="0.5" max="1.2" step="0.01" value="0.75" oninput="calc()">
+            <div class="input-tip">How many pounds you get for $1. Used for the Pro price and every cost billed in dollars (Thum.io, Cloudflare, Supabase, Resend, Creem fees). It was around 0.74–0.76 through 2026.</div>
           </div>
 
           <div class="input-item">
@@ -513,7 +519,9 @@ function calc() {
   const paid    = getVal('paid');
   const savespm = getVal('saves');
   const cache   = getVal('cache') / 100;
-  const price   = getVal('price');
+  const fx      = getVal('fx');
+  const priceUSD = getVal('price');
+  const price   = priceUSD * fx; // Pro price in £
   const sizeKB  = getVal('size');
 
   const mult = period === 'yearly' ? 12 : 1;
@@ -522,15 +530,15 @@ function calc() {
   // Thum.io: $2 per 10,000 screenshots. Cache misses only.
   const totalShotsPerMonth = users * savespm;
   const thumioHits  = totalShotsPerMonth * (1 - cache);
-  const thumioGBP   = (thumioHits / 10000) * 2 * 0.79;
+  const thumioGBP   = (thumioHits / 10000) * 2 * fx;
 
   // Cloudflare Workers: $1/mo fixed
-  const cfWorkersGBP = 0.79;
+  const cfWorkersGBP = 1 * fx;
 
   // R2 storage: free 10GB, then $0.015/GB/mo
   const totalScreenshots = users * 50;
   const storageGB = (totalScreenshots * sizeKB) / (1024 * 1024);
-  const r2GBP = Math.max(0, storageGB - 10) * 0.015 * 0.79;
+  const r2GBP = Math.max(0, storageGB - 10) * 0.015 * fx;
 
   // ── Supabase DB size estimate ──
   const bytesPerBookmark = 600;
@@ -543,15 +551,15 @@ function calc() {
 
   // Supabase: free until DB hits 400MB (conservative buffer before 500MB limit)
   // Far more accurate than old 500-user threshold — real trigger is DB size
-  const supabaseGBP = dbMB > 400 ? 25 * 0.79 : 0;
+  const supabaseGBP = dbMB > 400 ? 25 * fx : 0;
   const supabaseUpgradeUsers = Math.floor(400 / ((avgSavesPerUser * bytesPerBookmark + bytesPerUser) / (1024 * 1024)));
 
   // Resend: free <3,000 emails/mo (10% of users/mo), $20/mo above
-  const resendGBP = (users * 0.1) > 3000 ? 20 * 0.79 : 0;
+  const resendGBP = (users * 0.1) > 3000 ? 20 * fx : 0;
 
   // Payment processor (Creem: 3.9% + $0.40 per transaction)
   const creemPctFee = 0.039;
-  const creemFlatFee = 0.32; // $0.40 USD converted to GBP
+  const creemFlatFee = 0.40 * fx; // $0.40 per sale, in £
   const monthlyTransactions = paid / 12;
   const processorGBP = (monthlyTransactions * price * creemPctFee) + (monthlyTransactions * creemFlatFee);
 
@@ -588,7 +596,7 @@ function calc() {
 
   // Sub-labels for context
   document.getElementById('c-cost-sub').textContent  = period === 'yearly' ? `£${monthlyCost.toFixed(2)}/mo × 12` : '';
-  document.getElementById('c-rev-sub').textContent   = period === 'yearly' ? `${paid} paid × £${price}` : `${paid} paid ÷ 12mo`;
+  document.getElementById('c-rev-sub').textContent   = period === 'yearly' ? `${paid} paid × $${priceUSD} (£${price.toFixed(2)})` : `${paid} paid ÷ 12mo`;
 
   document.getElementById('c-profit-card').className = 'cost-out ' + (profit >= 0 ? 'profit-pos' : 'profit-neg');
 
@@ -618,7 +626,7 @@ function calc() {
     `DB est: <strong>${dbMB.toFixed(1)} MB</strong> at ${users} users × 50 avg saves &nbsp;·&nbsp; ` +
     `Supabase upgrade at ~${supabaseUpgradeUsers.toLocaleString()} users (400MB DB threshold) &nbsp;·&nbsp; ` +
     `Creem: 3.9% + 40¢ per transaction (MoR — VAT handled) &nbsp;·&nbsp; ` +
-    `Revenue model: yearly payment &nbsp;·&nbsp; USD → GBP at 0.79`;
+    `Revenue model: $${priceUSD}/year &nbsp;·&nbsp; USD → GBP at ${fx}`;
 }
 
 // ── Init ─────────────────────────────────────────────────
