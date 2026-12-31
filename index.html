@@ -16,7 +16,7 @@
 <meta name="twitter:description" content="Sitesave captures a screenshot of every site you save, so you can browse your references visually. For creatives who collect.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600&family=Geist+Mono:wght@300;400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=2.2">
+<link rel="stylesheet" href="styles.css?v=2.3">
 <style>
 .save-limit-warn{display:flex;align-items:flex-start;gap:8px;padding:10px 12px;margin-bottom:12px;background:#fef3cd;border:1px solid #f5c842;border-radius:6px;font-size:13px;color:#7a5c00;line-height:1.45}
 .pro-nudge{display:none;align-items:center;justify-content:space-between;gap:12px;padding:10px 14px;margin:0 0 12px;background:#fef3cd;border:1px solid #f5c842;border-radius:6px;font-size:13px;color:#7a5c00;line-height:1.45}
@@ -366,7 +366,7 @@ loop();
         <span class="sb-n" id="cnt-fav">0</span>
       </div>
       <div class="sb-item" onclick="setFilter('recent', this)">
-        <span class="sb-lbl"><span class="sb-ico">◷</span>Recent</span>
+        <span class="sb-lbl"><span class="sb-ico">◷</span>Last 7 days</span>
         <span class="sb-n" id="cnt-rec">0</span>
       </div>
     </div>
@@ -535,7 +535,7 @@ loop();
       <input class="finput" id="f-name" type="text" name="bookmark-name" placeholder="Auto-filled from domain" autocomplete="off">
     </div>
     <div class="fg">
-      <label class="flabel">Tags — Enter or comma to add</label>
+      <label class="flabel">Tags</label>
       <div class="tag-input-wrap" id="tag-wrap" onclick="document.getElementById('tag-bare').focus()">
         <input class="tag-bare-input" id="tag-bare"
                type="text" name="bookmark-tags"
@@ -543,6 +543,7 @@ loop();
                onkeydown="handleTagKey(event)" list="tag-dl" autocomplete="off">
         <datalist id="tag-dl"></datalist>
       </div>
+      <div class="fhint">Press Enter or comma to add each tag</div>
     </div>
     <div class="fg">
       <label class="flabel">Collections</label>
@@ -568,7 +569,10 @@ loop();
 <div class="sheet-ov hidden" id="sheet-ov">
   <div class="sheet" id="filter-sheet">
     <div class="sheet-handle"></div>
-    <div class="sheet-title">Filter</div>
+    <div class="sheet-title-row">
+      <div class="sheet-title">Filter</div>
+      <button class="sheet-edit-btn" id="sheet-edit-btn" onclick="toggleSheetEdit()">Edit</button>
+    </div>
 
     <div class="sheet-sec">
       <div class="sheet-hd">Library</div>
@@ -581,7 +585,7 @@ loop();
         <span class="sheet-n" id="sheet-cnt-fav">0</span>
       </div>
       <div class="sheet-item" data-filter="recent" onclick="applySheetFilter('recent')">
-        <span class="sheet-ico">◷</span> Recent
+        <span class="sheet-ico">◷</span> Last 7 days
         <span class="sheet-n" id="sheet-cnt-rec">0</span>
       </div>
     </div>
@@ -606,7 +610,7 @@ loop();
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="app.js?v=2.8"></script>
+<script src="app.js?v=2.9"></script>
 <!-- DELETE COLLECTION MODAL -->
 <div class="del-col-ov hidden" id="del-col-ov" onclick="if(event.target===this)closeDelColModal()">
   <div class="del-col-modal">
