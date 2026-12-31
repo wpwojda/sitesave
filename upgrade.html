@@ -316,11 +316,27 @@ function toggleTheme() {
     const expires = data?.[0]?.pro_expires_at ? new Date(data[0].pro_expires_at) : null;
     const fmt = d => d.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
 
-    // Checkout link carries the account ID so the payment lands on this account
+    // Backup checkout link (email not pre-filled) carries the account ID
     const params = new URLSearchParams();
     params.set('metadata[user_id]', session.user.id);
     params.set('metadata[email]', session.user.email || '');
     const checkoutUrl = `${CHECKOUT_BASE}?${params.toString()}`;
+
+    // Preferred: ask our worker for a checkout with the email pre-filled.
+    // Falls back to the backup link if the worker can't be reached.
+    async function goToCheckout() {
+      btn.textContent = 'Opening checkout…';
+      try {
+        const res = await fetch('https://sitesave-payments.wpwojda.workers.dev/checkout', {
+          method: 'POST',
+          headers: { 'Authorization': `Bearer ${session.access_token}` },
+        });
+        const out = await res.json();
+        if (res.ok && out.url) { window.location.href = out.url; return; }
+      } catch (e) { /* fall through */ }
+      window.location.href = checkoutUrl;
+    }
+    const useWorkerCheckout = el => el.addEventListener('click', e => { e.preventDefault(); goToCheckout(); });
 
     if (expires && expires >= UNLIMITED_FROM) {
       // Unlimited: nothing to buy
@@ -338,6 +354,7 @@ function toggleTheme() {
       status.classList.remove('hidden');
       btn.textContent = 'Extend by another year →';
       btn.href = checkoutUrl;
+      useWorkerCheckout(btn);
       note.textContent = `Your extra year starts after ${fmt(expires)}, so no days are lost.`;
       return;
     }
@@ -345,8 +362,9 @@ function toggleTheme() {
     // Free (or expired): go to checkout
     btn.textContent = 'Get Sitesave Pro →';
     btn.href = checkoutUrl;
+    useWorkerCheckout(btn);
     note.textContent = `Signed in as ${session.user.email}. Pro is added to this account.`;
-    if (autoCheckout) window.location.replace(checkoutUrl);
+    if (autoCheckout) goToCheckout();
   } catch (e) {
     /* If anything fails, the link still works for signed-out visitors */
   }
