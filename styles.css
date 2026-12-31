@@ -2381,3 +2381,29 @@ body.sb-resizing .grid, body.sb-resizing .card { transition: none; animation: no
   font-size: 13.5px; color: var(--text); font-weight: 500;
   line-height: 1.5; margin: 0 0 8px;
 }
+
+/* ── SAVE FROM ANY SITE (bookmarks-bar button) ─────────────── */
+.bm-drag-wrap {
+  display: flex; justify-content: center;
+  padding: 22px 0; border: 1px dashed var(--border); border-radius: 10px;
+  background: var(--bg2);
+}
+.bm-drag {
+  display: inline-flex; align-items: center; gap: 7px;
+  height: 36px; padding: 0 16px; border-radius: 8px;
+  background: var(--accent); color: var(--accent-fg, #fff);
+  font-size: 14px; font-weight: 500; text-decoration: none;
+  cursor: grab; user-select: none;
+}
+.bm-drag:active { cursor: grabbing; }
+.bm-drag-note { font-size: 13px; color: var(--text3); line-height: 1.5; margin: 12px 0 0; }
+.bm-drag-note kbd {
+  font-family: 'Geist Mono', monospace; font-size: 11px;
+  padding: 1px 5px; border: 1px solid var(--border); border-radius: 4px; background: var(--bg2);
+}
+.m-bm-tip {
+  display: block; margin: 4px 0 0; padding: 0;
+  background: none; border: none; cursor: pointer;
+  font-family: inherit; font-size: 13px; color: var(--accent-text);
+}
+.m-bm-tip:hover { text-decoration: underline; }

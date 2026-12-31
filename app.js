@@ -112,6 +112,17 @@ async function init() {
     window._autoOpenProSignup = true;
   }
 
+  // Came from the "Save to Sitesave" button in the bookmarks bar.
+  // Kept in sessionStorage so it survives signing in (including Google's redirect).
+  if (_params.get('save')) {
+    try {
+      sessionStorage.setItem('sitesave-pending-save', JSON.stringify({
+        url: _params.get('save'), title: _params.get('title') || ''
+      }));
+    } catch (e) {}
+    history.replaceState(null, '', window.location.pathname);
+  }
+
   // Register auth state listener — must be before any early returns so events
   // from verifyOtp/updateUser on this tab are always caught.
   sb.auth.onAuthStateChange(async (event, session) => {
@@ -209,6 +220,12 @@ async function init() {
       delete window._autoOpenProSignup;
       setTimeout(() => { startProSignup(); }, 100);
     }
+    if (hasPendingSave()) {
+      setTimeout(() => {
+        openAuthModal(localStorage.getItem('sitesave-returning') ? 'signin' : 'signup');
+        toast('Sign in to save this site');
+      }, 100);
+    }
   }
   window._initComplete = true;
 }
@@ -264,6 +281,7 @@ async function enterApp() {
     return;
   }
   render(); // refresh save counter now that tier is known
+  if (openPendingSave()) return; // came from the bookmarks-bar button
   const uid = CURRENT_USER?.id;
   const seenOnboarding = uid ? localStorage.getItem(`sitesave-onboarded-${uid}`) : localStorage.getItem('sitesave-onboarded');
   if (!seenOnboarding && BM.length === 0) setTimeout(startOnboarding, 800);
@@ -1042,6 +1060,7 @@ function hideLanding() {
 // ── ICONS (Tabler Icons, MIT licence — only the ones Sitesave uses) ──
 const ICON_PATHS = {
   'grid': '<path d="M4 5a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v4a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1l0 -4"/><path d="M14 5a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v4a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1l0 -4"/><path d="M4 15a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v4a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1l0 -4"/><path d="M14 15a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v4a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1l0 -4"/>',
+  'bookmark': '<path d="M18 7v14l-6 -4l-6 4v-14a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4z"/>',
   'heart': '<path d="M19.5 12.572l-7.5 7.428l-7.5 -7.428a5 5 0 1 1 7.5 -6.566a5 5 0 1 1 7.5 6.572"/>',
   'clock': '<path d="M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0"/><path d="M12 7v5l3 3"/>',
   'calendar': '<path d="M4 7a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2v-12"/><path d="M16 3v4"/><path d="M8 3v4"/><path d="M4 11h16"/>',
@@ -1833,6 +1852,69 @@ function showShareDialog(col) {
   document.getElementById('share-dlg-copy').focus();
 }
 
+// ── SAVE FROM ANY SITE (bookmarks-bar button) ────────────────
+// The button is a bookmark whose address is a tiny script. Clicking it on any
+// page opens Sitesave in a new tab with that page's link and title filled in.
+function saveButtonCode() {
+  const base = location.origin.startsWith('http') ? location.origin : 'https://sitesave.co.uk';
+  return "javascript:(function(){window.open('" + base + "/?save='+encodeURIComponent(location.href)+'&title='+encodeURIComponent(document.title),'_blank');})();";
+}
+
+function hasPendingSave() {
+  try { return !!sessionStorage.getItem('sitesave-pending-save'); } catch (e) { return false; }
+}
+
+// "Druid levelling guide - WoW Forever - Maxroll" → "Druid levelling guide"
+function cleanPageTitle(title) {
+  const first = (title || '').split(/\s+[|–—·-]\s+/)[0].trim();
+  return first.length > 60 ? first.slice(0, 57).trim() + '…' : first;
+}
+
+function openPendingSave() {
+  let p = null;
+  try {
+    p = JSON.parse(sessionStorage.getItem('sitesave-pending-save') || 'null');
+    sessionStorage.removeItem('sitesave-pending-save');
+  } catch (e) {}
+  if (!p || !/^https?:\/\//i.test(p.url || '')) return false;
+  openModal();
+  localStorage.setItem('sitesave-bm-installed', '1'); // they're already using the button
+  const bmTip = document.getElementById('m-bm-tip'); if (bmTip) bmTip.style.display = 'none';
+  const fUrl = document.getElementById('f-url');
+  fUrl.value = p.url;
+  document.getElementById('f-name').value = cleanPageTitle(p.title);
+  hintName();
+  if (typeof fUrl.oninput === 'function') fUrl.oninput(); // shows "Already saved" if it's a duplicate
+  setTimeout(() => document.getElementById('f-name').focus(), 100);
+  return true;
+}
+
+function showSaveButtonDialog() {
+  closeShareDialog();
+  const mac = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
+  const ov = document.createElement('div');
+  ov.className = 'share-dlg-ov';
+  ov.id = 'share-dlg-ov';
+  ov.onclick = e => { if (e.target === ov) closeShareDialog(); };
+  ov.innerHTML = `
+    <div class="share-dlg" role="dialog" aria-modal="true" aria-labelledby="sb-dlg-title">
+      <div class="share-dlg-title" id="sb-dlg-title">Save from any site</div>
+      <p class="share-dlg-sub">Drag this button up to your bookmarks bar. Then, on any website, click it to save that page to Sitesave.</p>
+      <div class="bm-drag-wrap">
+        <a class="bm-drag" id="bm-drag" draggable="true">${ico('bookmark', 14)}Save to Sitesave</a>
+      </div>
+      <p class="bm-drag-note">Can't see your bookmarks bar? Press <kbd>${mac ? '⌘' : 'Ctrl'}</kbd> <kbd>Shift</kbd> <kbd>B</kbd> to show it. This works in desktop browsers, not on phones.</p>
+      <div class="share-dlg-actions">
+        <button class="btn-add" onclick="closeShareDialog()">Done</button>
+      </div>
+    </div>`;
+  document.body.appendChild(ov);
+  const a = ov.querySelector('#bm-drag');
+  a.setAttribute('href', saveButtonCode());
+  a.addEventListener('click', e => { e.preventDefault(); toast('Drag the button to your bookmarks bar'); });
+  a.addEventListener('dragstart', () => { localStorage.setItem('sitesave-bm-installed', '1'); });
+}
+
 // In-app yes/no window, used instead of the browser's own confirm pop-up
 function confirmDialog({ title, text, confirmLabel = 'Confirm', danger = false }) {
   return new Promise(resolve => {
@@ -2081,6 +2163,9 @@ function openModal(id = null) {
   if (saveBtn) saveBtn.disabled = atLimit;
 
   setTimeout(() => document.getElementById('f-url').focus(), 80);
+
+  const bmTip = document.getElementById('m-bm-tip');
+  if (bmTip) bmTip.style.display = (!id && window.innerWidth > 640 && !localStorage.getItem('sitesave-bm-installed')) ? '' : 'none';
 
   // Wire up duplicate URL detection on the URL field (new saves only)
   const fUrl = document.getElementById('f-url');

@@ -16,7 +16,7 @@
 <meta name="twitter:description" content="Sitesave captures a screenshot of every site you save, so you can browse your references visually. For creatives who collect.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600&family=Geist+Mono:wght@300;400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=3.5">
+<link rel="stylesheet" href="styles.css?v=3.6">
 <style>
 .save-limit-warn{display:flex;align-items:flex-start;gap:8px;padding:10px 12px;margin-bottom:12px;background:#fef3cd;border:1px solid #f5c842;border-radius:6px;font-size:13px;color:#7a5c00;line-height:1.45}
 .pro-nudge{display:none;align-items:center;justify-content:space-between;gap:12px;padding:10px 14px;margin:0 0 12px;background:#fef3cd;border:1px solid #f5c842;border-radius:6px;font-size:13px;color:#7a5c00;line-height:1.45}
@@ -69,6 +69,8 @@
         <a class="signout-btn dropdown-get-pro hidden" id="btn-get-pro" href="upgrade.html">✦ Get Pro</a>
         <div class="dropdown-div hidden" id="get-pro-div"></div>
         <button class="signout-btn" onclick="signOut()">Sign out</button>
+        <div class="dropdown-div"></div>
+        <button class="signout-btn" onclick="toggleUserMenu();showSaveButtonDialog()">Save from any site</button>
         <div class="dropdown-div"></div>
         <button class="signout-btn" onclick="exportBookmarks()">Export bookmarks</button>
         <div class="dropdown-div"></div>
@@ -307,14 +309,14 @@ loop();
           <div class="ex-field">https://example.com<span class="ex-caret"></span></div>
         </div>
         <div class="explainer-title">Save</div>
-        <div class="explainer-text">Paste a link and the screenshot is taken for you. No browser extension needed.</div>
+        <div class="explainer-text">Paste a link, or click the Sitesave button in your bookmarks bar. The screenshot is taken for you.</div>
       </div>
       <div class="explainer-item">
         <div class="ex-visual" aria-hidden="true">
-          <div class="ex-tags"><span class="ex-tag on">serif</span><span class="ex-tag">editorial</span><span class="ex-tag">dark mode</span></div>
+          <div class="ex-tags"><span class="ex-tag on">serif</span><span class="ex-tag">editorial</span><span class="ex-tag">travel</span></div>
         </div>
         <div class="explainer-title">Organise</div>
-        <div class="explainer-text">Tag sites and group them into collections by project, client or style.</div>
+        <div class="explainer-text">Tag sites and group them into collections by project, client or topic.</div>
       </div>
       <div class="explainer-item">
         <div class="ex-visual" aria-hidden="true">
@@ -565,6 +567,7 @@ loop();
       <svg width="14" height="14" viewBox="0 0 14 14" fill="none" style="flex-shrink:0;margin-top:1px"><circle cx="7" cy="7" r="6" stroke="currentColor" stroke-width="1.4"/><path d="M7 4v3.5M7 9.5v.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
       <span id="save-limit-warn-text">You've reached the 50 site free limit. <a href="upgrade.html" style="color:inherit;font-weight:500;text-decoration:underline;">Upgrade to Pro</a> for up to 250 saves.</span>
     </div>
+    <button class="m-bm-tip" id="m-bm-tip" type="button" style="display:none" onclick="closeModal();showSaveButtonDialog()">Save from any site in one click →</button>
     <div class="m-foot">
       <button class="btn-ghost" id="btn-cancel-modal">Cancel</button>
       <button class="btn-add" id="btn-save-modal">
@@ -616,7 +619,7 @@ loop();
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="app.js?v=3.8"></script>
+<script src="app.js?v=3.9"></script>
 <!-- DELETE COLLECTION MODAL -->
 <div class="del-col-ov hidden" id="del-col-ov" onclick="if(event.target===this)closeDelColModal()">
   <div class="del-col-modal">
