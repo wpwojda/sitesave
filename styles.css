@@ -2240,3 +2240,11 @@ body.sb-resizing .grid, body.sb-resizing .card { transition: none; animation: no
   font-family: 'Geist', sans-serif; font-size: 14px; color: var(--text2);
 }
 #filter-sheet.editing-tags .sheet-manage-btn { background: var(--accent); color: var(--accent-fg); }
+
+/* Dark mode: stronger highlight on the selected sidebar / sheet row */
+[data-theme="dark"] .sb-item.on,
+[data-theme="dark"] .sheet-item.on { background: rgba(255,255,255,.11); border-color: rgba(255,255,255,.14); }
+
+/* Tag dots take a site's colour, which can match the background: a faint ring keeps them visible */
+.tag-dot { box-shadow: 0 0 0 1px var(--border-md); }
+[data-theme="dark"] .tag-dot { box-shadow: 0 0 0 1px rgba(255,255,255,.35); }
