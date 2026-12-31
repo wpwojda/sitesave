@@ -7,9 +7,11 @@
   --border-md: rgba(0,0,0,.15);
   --text:      #111110;
   --text2:     #4a4a47;
-  --text3:     #7a7874;
+  --text3:     #6b6965;
   --accent:    #0000EE;
   --accent-fg: #ffffff;
+  --accent-text: #0000EE;
+  --focus-ring: rgba(0,0,238,.18);
   --tag-bg:    rgba(0,0,0,.05);
   --tag-c:     #4a4945;
   --danger:    #c0392b;
@@ -27,8 +29,10 @@
   --text:      #f0eeea;
   --text2:     #c4c2be;
   --text3:     #9a9895;
-  --accent:    #8585ff;
-  --accent-fg: #0f0f0e;
+  --accent:    #5c5cff;
+  --accent-fg: #ffffff;
+  --accent-text: #8c8cff;
+  --focus-ring: rgba(140,140,255,.25);
   --tag-bg:    rgba(255,255,255,.07);
   --tag-c:     #b0ada7;
   --header-blur: rgba(15,15,14,.9);
@@ -72,7 +76,7 @@ header {
 .logo-pro-badge {
   display: none;
   font-family: 'Geist Mono', monospace;
-  font-size: 10px; font-weight: 500;
+  font-size:11px; font-weight: 500;
   letter-spacing: .06em; text-transform: uppercase;
   color: var(--accent-fg);
   background: var(--accent);
@@ -142,7 +146,7 @@ aside {
 .sb-sec { margin-bottom: 20px; }
 .sb-hd {
   font-family: 'Geist Mono', monospace;
-  font-size: 10px; letter-spacing: .1em; text-transform: uppercase;
+  font-size:11px; letter-spacing: .1em; text-transform: uppercase;
   color: var(--text3); padding: 0 8px; margin-bottom: 4px;
   transition: var(--trans);
 }
@@ -308,7 +312,7 @@ main { flex: 1; min-width: 0; padding: 20px 20px 60px; }
   color: rgba(255,255,255,.35);
 }
 .thumb-retry-btn {
-  position: absolute; top: 10px; right: 10px;
+  position: absolute; bottom: 10px; right: 10px;
   font-size: 11px; font-family: inherit;
   background: rgba(255,255,255,.12);
   border: 0.5px solid rgba(255,255,255,.2);
@@ -551,24 +555,24 @@ main { flex: 1; min-width: 0; padding: 20px 20px 60px; }
 .fg { margin-bottom: 13px; }
 .flabel {
   display: block; font-family: 'Geist Mono', monospace;
-  font-size: 10px; letter-spacing: .09em; text-transform: uppercase;
+  font-size:11px; letter-spacing: .09em; text-transform: uppercase;
   color: var(--text3); margin-bottom: 5px; transition: var(--trans);
 }
 .finput {
   width: 100%; height: 36px;
-  background: var(--bg2); border: 1px solid var(--border); border-radius: 6px;
+  background: var(--surface); border: 1px solid var(--border-md); border-radius: 6px;
   padding: 0 11px; font-family: 'Geist', sans-serif; font-size: 14px; color: var(--text);
   outline: none; transition: var(--trans);
 }
 .finput::placeholder { color: var(--text3); }
-.finput:focus { border-color: var(--border-md); background: var(--surface); }
+.finput:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--focus-ring); }
 
 .tag-input-wrap {
   min-height: 36px; display: flex; flex-wrap: wrap; gap: 5px; align-items: center;
-  background: var(--bg2); border: 1px solid var(--border); border-radius: 6px;
+  background: var(--surface); border: 1px solid var(--border-md); border-radius: 6px;
   padding: 5px 10px; cursor: text; transition: var(--trans);
 }
-.tag-input-wrap:focus-within { border-color: var(--border-md); background: var(--surface); }
+.tag-input-wrap:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px var(--focus-ring); }
 .tag-token {
   display: inline-flex; align-items: center; gap: 4px;
   padding: 2px 8px; border-radius: 20px; font-size: 12px;
@@ -759,10 +763,10 @@ main { flex: 1; min-width: 0; padding: 20px 20px 60px; }
 .sheet-btn-danger:hover { background: var(--bg2); color: var(--danger); }
 
 .sheet-get-pro {
-  color: var(--accent) !important;
+  color: var(--accent-text) !important;
   font-weight: 500;
 }
-.sheet-get-pro:hover { background: var(--bg2); color: var(--accent) !important; }
+.sheet-get-pro:hover { background: var(--bg2); color: var(--accent-text) !important; }
 
 .sheet-div {
   height: 1px; background: var(--border);
@@ -780,11 +784,11 @@ main { flex: 1; min-width: 0; padding: 20px 20px 60px; }
 .signout-btn:hover { background: var(--bg2); color: var(--danger); }
 
 .dropdown-get-pro {
-  color: var(--accent) !important;
+  color: var(--accent-text) !important;
   font-weight: 500;
   text-decoration: none;
 }
-.dropdown-get-pro:hover { background: var(--bg2); color: var(--accent) !important; }
+.dropdown-get-pro:hover { background: var(--bg2); color: var(--accent-text) !important; }
 
 /* ── SIGNUP PROMPT CARD ──────────────────────────────────────── */
 .card-signup-prompt { cursor: pointer; }
@@ -1183,7 +1187,7 @@ main { flex: 1; min-width: 0; padding: 20px 20px 60px; }
 .col-dropdown-trigger {
   width: 100%; height: 36px;
   display: flex; align-items: center; justify-content: space-between;
-  background: var(--bg2); border: 1px solid var(--border); border-radius: 6px;
+  background: var(--surface); border: 1px solid var(--border-md); border-radius: 6px;
   padding: 0 11px;
   font-family: 'Geist', sans-serif; font-size: 14px; color: var(--text);
   cursor: pointer; transition: var(--trans);
@@ -1220,7 +1224,7 @@ main { flex: 1; min-width: 0; padding: 20px 20px 60px; }
 }
 .col-inline-create {
   background: none; border: none; cursor: pointer;
-  color: var(--accent); font-size: 13px;
+  color: var(--accent-text); font-size: 13px;
   font-family: 'Geist', sans-serif; padding: 0;
   text-decoration: underline;
 }
@@ -1277,7 +1281,7 @@ main { flex: 1; min-width: 0; padding: 20px 20px 60px; }
 
 .sheet-hd {
   font-family: 'Geist Mono', monospace;
-  font-size: 10px; letter-spacing: .1em; text-transform: uppercase;
+  font-size:11px; letter-spacing: .1em; text-transform: uppercase;
   color: var(--text3); padding: 0 8px; margin-bottom: 4px;
   transition: var(--trans);
 }
@@ -1288,8 +1292,8 @@ main { flex: 1; min-width: 0; padding: 20px 20px 60px; }
 }
 .sheet-add-btn {
   background: none; border: none; cursor: pointer;
-  font-family: 'Geist Mono', monospace; font-size: 10px;
-  letter-spacing: .08em; color: var(--accent);
+  font-family: 'Geist Mono', monospace; font-size:11px;
+  letter-spacing: .08em; color: var(--accent-text);
   padding: 0; transition: opacity .15s;
 }
 .sheet-add-btn:hover { opacity: .7; }
@@ -1407,7 +1411,7 @@ main { flex: 1; min-width: 0; padding: 20px 20px 60px; }
 .share-badge {
   display: inline-block;
   font-family: 'Geist Mono', monospace;
-  font-size: 10px; letter-spacing: .1em; text-transform: uppercase;
+  font-size:11px; letter-spacing: .1em; text-transform: uppercase;
   color: var(--text3); margin-bottom: 8px;
   transition: var(--trans);
 }
@@ -1494,7 +1498,7 @@ main { flex: 1; min-width: 0; padding: 20px 20px 60px; }
 .landing-signin-link {
   background: none; border: none; cursor: pointer;
   font-family: 'Geist', sans-serif; font-size: inherit;
-  color: var(--accent); padding: 0;
+  color: var(--accent-text); padding: 0;
   text-decoration: underline;
 }
 
@@ -1529,7 +1533,7 @@ main { flex: 1; min-width: 0; padding: 20px 20px 60px; }
   display: inline-block; margin-top: 8px;
   background: none; border: none; cursor: pointer;
   font-family: 'Geist', sans-serif; font-size: 12px;
-  color: var(--accent); padding: 0;
+  color: var(--accent-text); padding: 0;
   text-decoration: underline; text-align: left;
 }
 
@@ -1606,7 +1610,7 @@ main { flex: 1; min-width: 0; padding: 20px 20px 60px; }
 .empty-clear-btn {
   background: none; border: none; cursor: pointer;
   font-family: 'Geist', sans-serif; font-size: inherit;
-  color: var(--accent); padding: 0; text-decoration: underline;
+  color: var(--accent-text); padding: 0; text-decoration: underline;
   display: inline;
 }
 .empty-clear-btn:hover { opacity: .75; }
@@ -1793,7 +1797,7 @@ main { flex: 1; min-width: 0; padding: 20px 20px 60px; }
 }
 .pricing-card-list li::before {
   content: '✓';
-  position: absolute; left: 0; color: var(--accent);
+  position: absolute; left: 0; color: var(--accent-text);
   font-size: 12px;
 }
 
@@ -1991,7 +1995,7 @@ main { flex: 1; min-width: 0; padding: 20px 20px 60px; }
 }
 .auth-switch button {
   background: none; border: none; cursor: pointer;
-  font-size: 13px; color: var(--accent); font-family: 'Geist', sans-serif;
+  font-size: 13px; color: var(--accent-text); font-family: 'Geist', sans-serif;
   text-decoration: underline;
 }
 
@@ -2023,3 +2027,83 @@ main { flex: 1; min-width: 0; padding: 20px 20px 60px; }
 .auth-match.no-match { color: var(--danger); }
 .eye-show, .eye-hide { display: block; }
 .eye-show.hidden, .eye-hide.hidden { display: none; }
+
+
+/* ═══ DESIGN REVIEW FIXES (Dec 2026) ═══════════════════════════ */
+
+/* Field helper text under an input */
+.fhint { font-size: 12px; color: var(--text3); margin-top: 5px; }
+
+/* Sidebar + sheet: headings in a row with a button line up with the others */
+.sb-hd-row .sb-hd, .sheet-hd-row .sheet-hd { padding: 0; }
+
+/* Sidebar: one column for every count, and long names get an ellipsis */
+.sb-tag-row { gap: 8px; }
+.sb-item > .sb-n, .sb-tag-row > .sb-n { margin-right: 22px; }
+.sb-lbl-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* Pills: divider between filters and tags, and the "+ more" pill */
+.pill-divider {
+  width: 1px; height: 18px; align-self: center;
+  background: var(--border-md); margin: 0 6px; flex-shrink: 0;
+}
+.pill-more {
+  border-style: dashed; color: var(--text3);
+}
+.pill-more:hover { color: var(--text); border-style: solid; }
+
+/* Card actions: the ⋯ button only exists on touch screens */
+.ca-more { display: none; font-size: 16px; letter-spacing: .05em; }
+@media (hover: none) {
+  .card-actions { opacity: 1; }
+  .card-actions .ca-more { display: flex; }
+  .card-actions .ca:not(.ca-more) { display: none; }
+  .card-actions.open .ca:not(.ca-more) { display: flex; }
+  .card-actions.open .ca-more { background: rgba(0,0,0,.82); color: #fff; }
+}
+
+/* Phones: drop the full-width "New collection" button (it lives in Filter) */
+@media (max-width: 640px) {
+  .topbar-mobile-row { display: none !important; }
+}
+
+/* Filter sheet: title row with Edit, tag search and tag pills */
+.sheet-title-row {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 20px; margin-bottom: 16px;
+}
+.sheet-title-row .sheet-title { padding: 0; margin-bottom: 0; }
+.sheet-edit-btn {
+  background: none; border: none; cursor: pointer; padding: 6px 0;
+  font-family: 'Geist', sans-serif; font-size: 14px; color: var(--accent-text);
+}
+/* Rename / share / delete buttons only show in Edit mode */
+#filter-sheet:not(.editing) .sheet-action-btn { display: none; }
+
+.sheet-tag-search {
+  width: calc(100% - 16px); margin: 4px 8px 10px; height: 38px;
+  background: var(--surface); border: 1px solid var(--border-md); border-radius: 6px;
+  padding: 0 11px; font-family: 'Geist', sans-serif; font-size: 15px; color: var(--text);
+  outline: none;
+}
+.sheet-tag-search:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--focus-ring); }
+.sheet-pills { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 8px 8px; }
+.sheet-pill-wrap { display: inline-flex; align-items: center; position: relative; }
+.sheet-pill {
+  height: 38px; padding: 0 14px; border-radius: 20px;
+  display: inline-flex; align-items: center; gap: 6px;
+  background: transparent; border: 1px solid var(--border-md);
+  font-family: 'Geist', sans-serif; font-size: 14px; color: var(--text2);
+  cursor: pointer; white-space: nowrap;
+}
+.sheet-pill.on { background: var(--accent); border-color: var(--accent); color: var(--accent-fg); }
+.sheet-pill-n { font-family: 'Geist Mono', monospace; font-size: 11px; color: var(--text3); }
+.sheet-pill.on .sheet-pill-n { color: inherit; opacity: .8; }
+.sheet-pill-del {
+  display: none; width: 22px; height: 22px; border-radius: 50%;
+  position: absolute; top: -6px; right: -6px;
+  background: var(--danger); color: #fff; border: 2px solid var(--surface);
+  font-size: 10px; line-height: 1; cursor: pointer;
+  align-items: center; justify-content: center;
+}
+#filter-sheet.editing .sheet-pill-del { display: flex; }
