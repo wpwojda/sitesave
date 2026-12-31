@@ -109,7 +109,6 @@ async function init() {
   // "Get Pro now" coming from upgrade.html for a signed-out visitor
   if (_params.get('pro') === '1') {
     history.replaceState(null, '', window.location.pathname);
-    setProIntent();
     window._autoOpenProSignup = true;
   }
 
@@ -208,7 +207,7 @@ async function init() {
     }
     if (window._autoOpenProSignup) {
       delete window._autoOpenProSignup;
-      setTimeout(() => { openAuthModal('signup'); }, 100);
+      setTimeout(() => { startProSignup(); }, 100);
     }
   }
   window._initComplete = true;
@@ -288,10 +287,14 @@ function takeProIntent() {
   } catch (e) { return false; }
 }
 
+function clearProIntent() {
+  try { localStorage.removeItem(PRO_INTENT_KEY); } catch (e) {}
+}
+
 function startProSignup() {
   if (CURRENT_USER) { window.location.href = 'upgrade.html?checkout=1'; return; }
-  setProIntent();
-  openAuthModal('signup');
+  openAuthModal('signup'); // clears any old intent…
+  setProIntent();          // …then records this one
 }
 
 // ── PRO STATUS ────────────────────────────────────────────────
@@ -406,6 +409,9 @@ function checkPasswordMatch() {
 }
 
 function openAuthModal(view) {
+  // Any ordinary sign-up / sign-in cancels a leftover "Get Pro now" intent.
+  // startProSignup() sets the intent again straight after calling this.
+  clearProIntent();
   // Default to sign in for returning users, sign up for new visitors
   if (!view) {
     view = localStorage.getItem('sitesave-returning') ? 'signin' : 'signup';
