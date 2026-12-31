@@ -3,20 +3,20 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Sitesave — Shared Collection</title>
+<title>Shared collection · Sitesave</title>
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <meta name="description" content="A curated collection of sites, shared via Sitesave.">
-<meta property="og:title" content="Sitesave — Shared Collection">
+<meta property="og:title" content="Shared collection · Sitesave">
 <meta property="og:description" content="A curated collection of sites, shared via Sitesave.">
 <meta property="og:url" content="https://sitesave.co.uk/">
 <meta property="og:image" content="https://sitesave.co.uk/og-image.png">
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary">
-<meta name="twitter:title" content="Sitesave — Shared Collection">
+<meta name="twitter:title" content="Shared collection · Sitesave">
 <meta name="twitter:description" content="A curated collection of sites, shared via Sitesave.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600&family=Geist+Mono:wght@300;400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="styles.css?v=3.1">
 </head>
 <body class="share-page">
 
@@ -71,7 +71,7 @@
     </div>
   </div><!-- end share-meta -->
   <div id="share-error" style="display:none" class="share-error">
-    <div class="empty-icon">◫</div>
+    <div class="empty-icon"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v4a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1l0 -4"/><path d="M14 5a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v4a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1l0 -4"/><path d="M4 15a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v4a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1l0 -4"/><path d="M14 15a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v4a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1l0 -4"/></svg></div>
     <div class="empty-title">Collection not found</div>
     <div class="empty-sub">This link may have expired or been revoked.</div>
   </div>
@@ -82,8 +82,9 @@
 </div>
 
 <footer class="site-footer">
-  <span>© 2026 Sitesave. All rights reserved.</span>
-  <a href="https://sitesave.co.uk/privacy.html" style="margin-left:16px;color:var(--text3);font-size:11px;font-family:'Geist Mono',monospace;text-decoration:none;letter-spacing:.04em;" onmouseover="this.style.color='var(--text2)'" onmouseout="this.style.color='var(--text3)'">Privacy Policy</a>
+  <span>Sitesave</span>
+  <a href="privacy.html">Privacy</a>
+  <a href="terms.html">Terms</a>
 </footer>
 <div class="preview-ov hidden" id="preview-ov" onclick="if(event.target===this)closePreview()">
   <div class="preview-panel">
@@ -102,7 +103,7 @@
           <svg width="11" height="11" viewBox="0 0 13 13" fill="none"><path d="M2.5 10.5L10.5 2.5M4.5 2.5h6v6" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
           Open site
         </a>
-        <button class="preview-btn close-btn" onclick="closePreview()">&#x2715; Close</button>
+        <button class="preview-btn close-btn" onclick="closePreview()" style="display:inline-flex;align-items:center;gap:5px"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6l-12 12"/><path d="M6 6l12 12"/></svg> Close</button>
       </div>
     </div>
     <div class="preview-body">
@@ -120,7 +121,7 @@
             <circle cx="9" cy="9" r="7.5" stroke="currentColor" stroke-width="1.3"/>
             <path d="M9 5.5v4M9 11.5v1" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
           </svg>
-          <span>This site doesn't allow previews — use <strong>Open site</strong> to visit it directly.</span>
+          <span>This site doesn't allow previews. Use <strong>Open site</strong> to visit it directly.</span>
         </div>
         <img class="preview-ss-img" src="" alt="Site screenshot" onerror="this.style.display='none';document.getElementById('preview-ss-error').style.display='flex'">
         <div class="preview-ss-error" id="preview-ss-error">
@@ -154,7 +155,7 @@ function toggleTheme() {
 
 // ── SUPABASE ──────────────────────────────────────────────────
 const SUPA_URL = 'https://rrosyexsujynvykdjrlp.supabase.co';
-const SUPA_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJyb3N5ZXhzdWp5bnZ5a2RqcmxwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzk0NzkwNjAsImV4cCI6MjA5NTA1NTA2MH0.9oo-WeyULtRPCMmrfm0VJrl9e_OQh9cJlIkfA_bSiFI';
+const SUPA_KEY = 'sb_publishable_kA_g7YByIjz8_pQ400zmCg_cJSl6ls8'; // public key, same as the app
 // Primary client — checks if visitor is logged in, using same storage key as main app
 const sb = supabase.createClient(SUPA_URL, SUPA_KEY, {
   auth: {
@@ -188,7 +189,7 @@ function renderCTA() {
   const importBtn = document.getElementById('share-import-btn');
   if (CURRENT_USER) {
     // Logged in — show compact button in topbar, hide bottom banner
-    if (importBtn) importBtn.innerHTML = `<button class="btn-add" style="height:32px;padding:0 14px;font-size:13px;" onclick="importCollection()">+ Add to my library</button>`;
+    if (importBtn) importBtn.innerHTML = `<button class="btn-add" onclick="importCollection()" style="height:32px;padding:0 14px;font-size:13px;display:inline-flex;align-items:center;gap:6px"><svg width="10" height="10" viewBox="0 0 10 10" fill="none" aria-hidden="true"><path d="M5 1v8M1 5h8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg> Add to my library</button>`;
     if (cta) cta.style.display = 'none';
   } else {
     // Logged out — hide topbar button, show full bottom banner
@@ -203,13 +204,13 @@ function renderCTA() {
 
 const FREE_SAVE_LIMIT = 50;
 const PRO_SAVE_LIMIT  = 250;
-const UNLIMITED_USERS = ['edd41b56-a71e-4146-95d6-848cdec0bd50'];
+const UNLIMITED_FROM = new Date('2099-01-01T00:00:00Z'); // Pro dates this far out mean unlimited
 
 async function getImportLimit() {
-  if (UNLIMITED_USERS.includes(CURRENT_USER?.id)) return Infinity;
   const { data } = await sb.rpc('get_my_profile');
   if (data && data.length > 0 && data[0].pro_expires_at) {
     const expiry = new Date(data[0].pro_expires_at);
+    if (expiry >= UNLIMITED_FROM) return Infinity;
     if (expiry > new Date()) return PRO_SAVE_LIMIT;
   }
   return FREE_SAVE_LIMIT;
@@ -301,12 +302,12 @@ async function importCollection() {
 
   } catch (e) {
     console.error('Import failed:', e);
-    if (btn) { btn.textContent = '+ Add to my library'; btn.disabled = false; }
+    if (btn) { btn.innerHTML = '<svg width="10" height="10" viewBox="0 0 10 10" fill="none" aria-hidden="true"><path d="M5 1v8M1 5h8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg> Add to my library'; btn.disabled = false; }
   }
 }
 
 function showImportError(importBtn, btn, message) {
-  if (btn) { btn.textContent = '+ Add to my library'; btn.disabled = false; }
+  if (btn) { btn.innerHTML = '<svg width="10" height="10" viewBox="0 0 10 10" fill="none" aria-hidden="true"><path d="M5 1v8M1 5h8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg> Add to my library'; btn.disabled = false; }
   const existing = document.getElementById('import-limit-msg');
   if (existing) existing.remove();
   const msg = document.createElement('div');
@@ -377,12 +378,6 @@ function setTagFilter(tag) {
   renderCards();
 }
 
-function setTagFilter(tag) {
-  activeTag = tag;
-  renderPills();
-  renderCards();
-}
-
 // ── LOAD SHARED COLLECTION ────────────────────────────────────
 async function init() {
   const token = new URLSearchParams(location.search).get('c');
@@ -430,9 +425,9 @@ async function init() {
 }
 
 function showMeta(name, count) {
-  document.title = `${name} — Sitesave`;
-  document.querySelector('meta[property="og:title"]').setAttribute('content', `${name} — Sitesave`);
-  document.querySelector('meta[name="twitter:title"]').setAttribute('content', `${name} — Sitesave`);
+  document.title = `${name} · Sitesave`;
+  document.querySelector('meta[property="og:title"]').setAttribute('content', `${name} · Sitesave`);
+  document.querySelector('meta[name="twitter:title"]').setAttribute('content', `${name} · Sitesave`);
   document.getElementById('share-title').textContent = name;
   document.getElementById('share-count').textContent = `${count} site${count !== 1 ? 's' : ''}`;
   document.getElementById('share-meta').style.display = '';
