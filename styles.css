@@ -2177,11 +2177,11 @@ body.sb-resizing .grid, body.sb-resizing .card { transition: none; animation: no
 .pop { animation: pop .32s cubic-bezier(.34,1.56,.64,1); }
 
 /* Removing a card: it fades and shrinks away */
-.card.removing { opacity: 0; transform: scale(.96); transition: opacity .2s ease, transform .2s ease; pointer-events: none; }
+.card.removing { opacity: 0; transform: scale(.96); transition: opacity .4s ease, transform .4s ease; pointer-events: none; }
 
 /* Expanded tags fade in in sequence */
 @keyframes pill-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
-.pill-in { animation: pill-in .22s ease both; }
+.pill-in { animation: pill-in .45s ease both; }
 
 /* Selected pill eases into its colour */
 .pill.on { transition: background .2s ease, border-color .2s ease, color .2s ease, transform .12s ease; }
@@ -2193,4 +2193,21 @@ body.sb-resizing .grid, body.sb-resizing .card { transition: none; animation: no
     transition-duration: .01ms !important;
   }
   .card:hover, .card:hover .card-thumb img { transform: none; }
+}
+
+/* Filter sheet: full-width "New collection" button under the list */
+.sheet-new-col {
+  width: calc(100% - 16px); margin: 6px 8px 4px; height: 44px;
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  background: none; border: 1px dashed var(--border-md); border-radius: 8px;
+  font-family: 'Geist', sans-serif; font-size: 14px; color: var(--text2);
+  cursor: pointer; transition: var(--trans), transform .12s ease;
+}
+.sheet-new-col:active { transform: scale(.98); }
+
+/* Phone preview: comfortable tap sizes */
+@media (max-width: 640px) {
+  .close-btn { width: 44px !important; height: 44px !important; font-size: 16px; }
+  .preview-mobile-footer .preview-btn-primary,
+  .preview-mobile-footer .preview-btn-secondary { height: 48px !important; font-size: 15px; }
 }
