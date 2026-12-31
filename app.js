@@ -1889,10 +1889,7 @@ function togglePills() {
   S.pillsExpanded = !S.pillsExpanded;
   renderPills();
   // Newly revealed tags fade in one after another
-  if (S.pillsExpanded) document.querySelectorAll('#pills .pill-tag').forEach((el, i) => {
-    el.style.animationDelay = Math.min(i * 6, 300) + 'ms';
-    el.classList.add('pill-in');
-  });
+  if (S.pillsExpanded) document.querySelectorAll('#pills .pill-tag').forEach(el => el.classList.add('pill-in'));
 }
 
 // Re-fit the pill row when the window changes size
@@ -2163,21 +2160,35 @@ async function toggleFav(id) {
   const b = BM.find(b => b.id == id);
   if (!b) return;
   b.fav = !b.fav;
-  await dbUpdate(id, { fav: b.fav });
-  const keepMenu = document.querySelector('.card.menu-open') && document.getElementById('thumb-' + id)?.closest('.card.menu-open');
-  render();
-  // Little "pop" on the heart so the change is felt
+  const cardEl = document.getElementById('thumb-' + id)?.closest('.card');
+
+  // Update just this card's buttons — no need to redraw the whole library
   document.querySelectorAll(`[onclick*="toggleFav('${id}')"]`).forEach(el => {
-    el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop');
+    if (el.classList.contains('cm-btn')) {
+      el.textContent = b.fav ? '♥ Unfavourite' : '♡ Favourite';
+    } else {
+      el.classList.toggle('fav-on', b.fav);
+      el.textContent = b.fav ? '♥' : '♡';
+      el.title = b.fav ? 'Remove from favourites' : 'Add to favourites';
+    }
+    el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); // heart pop
   });
-  if (keepMenu) document.getElementById('thumb-' + id)?.closest('.card')?.classList.add('menu-open');
+  renderSidebar(); // keeps the Favourites count right
+
+  // Viewing Favourites and just unfavourited? Fade that card out of the list
+  if (S.filter === 'fav' && !b.fav && cardEl) {
+    cardEl.classList.add('removing');
+    setTimeout(() => render(), 400);
+  }
+
+  await dbUpdate(id, { fav: b.fav });
 }
 
 async function delBM(id) {
   if (!confirm('Remove this site?')) return;
   // Fade the card out before the grid closes the gap
   const cardEl = document.getElementById('thumb-' + id)?.closest('.card');
-  if (cardEl) { cardEl.classList.add('removing'); await new Promise(r => setTimeout(r, 200)); }
+  if (cardEl) { cardEl.classList.add('removing'); await new Promise(r => setTimeout(r, 400)); }
   await dbDelete(id);
   BM = BM.filter(b => b.id != id);
   render(); toast('Removed');
@@ -2536,7 +2547,10 @@ function renderFilterSheet() {
         }
         <button class="sheet-action-btn sheet-action-del" title="Delete" onclick="event.stopPropagation();deleteCollectionFromSheet('${col.id}')">✕</button>
       </div>`;
-    }).join('');
+    }).join('') + `<button class="sheet-new-col" onclick="createCollection()">
+        <svg width="11" height="11" viewBox="0 0 10 10" fill="none"><path d="M5 1v8M1 5h8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+        New collection
+      </button>`;
   }
 
   // Tags
