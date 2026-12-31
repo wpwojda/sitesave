@@ -1030,6 +1030,25 @@ function hideLanding() {
 }
 
 // ── RENDER ────────────────────────────────────────────────────
+// ── ICONS (Tabler Icons, MIT licence — only the ones Sitesave uses) ──
+const ICON_PATHS = {
+  'grid': '<path d="M4 5a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v4a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1l0 -4"/><path d="M14 5a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v4a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1l0 -4"/><path d="M4 15a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v4a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1l0 -4"/><path d="M14 15a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v4a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1l0 -4"/>',
+  'heart': '<path d="M19.5 12.572l-7.5 7.428l-7.5 -7.428a5 5 0 1 1 7.5 -6.566a5 5 0 1 1 7.5 6.572"/>',
+  'clock': '<path d="M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0"/><path d="M12 7v5l3 3"/>',
+  'calendar': '<path d="M4 7a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2v-12"/><path d="M16 3v4"/><path d="M8 3v4"/><path d="M4 11h16"/>',
+  'folder': '<path d="M5 4h4l3 3h7a2 2 0 0 1 2 2v8a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-11a2 2 0 0 1 2 -2"/>',
+  'pencil': '<path d="M4 20h4l10.5 -10.5a2.828 2.828 0 1 0 -4 -4l-10.5 10.5v4"/><path d="M13.5 6.5l4 4"/>',
+  'x': '<path d="M18 6l-12 12"/><path d="M6 6l12 12"/>',
+  'share': '<path d="M8 9h-1a2 2 0 0 0 -2 2v8a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-8a2 2 0 0 0 -2 -2h-1"/><path d="M12 14v-11"/><path d="M9 6l3 -3l3 3"/>',
+  'link': '<path d="M9 15l6 -6"/><path d="M11 6l.463 -.536a5 5 0 0 1 7.071 7.072l-.534 .464"/><path d="M13 18l-.397 .534a5.068 5.068 0 0 1 -7.127 0a4.972 4.972 0 0 1 0 -7.071l.524 -.463"/>',
+  'heart-filled': '<path d="M6.979 3.074a6 6 0 0 1 4.988 1.425l.037 .033l.034 -.03a6 6 0 0 1 4.733 -1.44l.246 .036a6 6 0 0 1 3.364 10.008l-.18 .185l-.048 .041l-7.45 7.379a1 1 0 0 1 -1.313 .082l-.094 -.082l-7.493 -7.422a6 6 0 0 1 3.176 -10.215z"/>'
+};
+function ico(name, size = 15) {
+  const filled = name.endsWith('-filled');
+  return `<svg class="ico" width="${size}" height="${size}" viewBox="0 0 24 24" fill="${filled ? 'currentColor' : 'none'}" stroke="${filled ? 'none' : 'currentColor'}" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON_PATHS[name]}</svg>`;
+}
+const favIcon = on => ico(on ? 'heart-filled' : 'heart', 15);
+
 function render() {
   renderSidebar();
   renderPills();
@@ -1073,7 +1092,7 @@ function renderCards() {
 
     if (isFiltered) {
       const q = document.getElementById('q').value.trim();
-      let emptyIcon = '◫';
+      let emptyIcon = ico('grid', 28);
       let emptyTitle = q ? `No results for "${q}"` : 'No sites found';
       let emptySub = q
         ? `<span>We couldn't find anything matching that search. <button class="empty-clear-btn" onclick="document.getElementById('q').value='';renderCards()">Clear search</button></span>`
@@ -1081,23 +1100,23 @@ function renderCards() {
 
       if (S.filter.startsWith('col:') && !document.getElementById('q').value.trim()) {
         const col = COLLECTIONS.find(c => c.id === S.filter.slice(4));
-        emptyIcon = '▤';
+        emptyIcon = ico('folder', 28);
         emptyTitle = `${col ? col.name : 'This collection'} is empty`;
         emptySub = `<span>Edit any saved site and select <strong>${col ? col.name : 'this collection'}</strong> from the Collections dropdown to add it here.</span>`;
       } else if (S.filter === 'fav' && !document.getElementById('q').value.trim()) {
-        emptyIcon = '♡';
+        emptyIcon = ico('heart', 28);
         emptyTitle = 'No favourites yet';
-        emptySub = 'Click the ♥ on any card to save it here.';
+        emptySub = 'Tap the heart on any card to save it here.';
       } else if (S.filter === 'recent' && !document.getElementById('q').value.trim()) {
-        emptyIcon = '◷';
+        emptyIcon = ico('clock', 28);
         emptyTitle = 'Nothing saved in the last 7 days';
         emptySub = 'Sites you save will appear here for 7 days.';
       } else if (S.filter === 'month' && !document.getElementById('q').value.trim()) {
-        emptyIcon = '◈';
+        emptyIcon = ico('calendar', 28);
         emptyTitle = 'Nothing saved this month';
         emptySub = 'Sites you save this month will appear here.';
       } else if (S.filter === 'untagged' && !document.getElementById('q').value.trim()) {
-        emptyIcon = '◫';
+        emptyIcon = ico('grid', 28);
         emptyTitle = 'No untagged sites';
         emptySub = 'All your saved sites have at least one tag.';
       }
@@ -1187,13 +1206,13 @@ function card(b, i) {
     <div class="card-actions">
       <div class="ca ${b.fav ? 'fav-on' : ''}"
            onclick="event.stopPropagation();toggleFav('${b.id}')"
-           title="${b.fav ? 'Remove from favourites' : 'Add to favourites'}">${b.fav ? '♥' : '♡'}</div>
+           title="${b.fav ? 'Remove from favourites' : 'Add to favourites'}">${favIcon(b.fav)}</div>
       <div class="ca"
            onclick="event.stopPropagation();openModal('${b.id}')"
-           title="Edit">✎</div>
+           title="Edit">${ico('pencil', 14)}</div>
       <div class="ca del"
            onclick="event.stopPropagation();delBM('${b.id}')"
-           title="Remove">✕</div>
+           title="Remove">${ico('x', 14)}</div>
     </div>`;
 
   return `
@@ -1220,8 +1239,8 @@ function card(b, i) {
         onclick="event.stopPropagation();toggleCardMenu(this)">⋯</button>`}
     </div>
     ${isPlaceholder ? '' : `<div class="card-menu" onclick="event.stopPropagation()">
-      <button class="cm-btn" onclick="toggleFav('${b.id}')">${b.fav ? '♥ Unfavourite' : '♡ Favourite'}</button>
-      <button class="cm-btn" onclick="openModal('${b.id}')">✎ Edit</button>
+      <button class="cm-btn" onclick="toggleFav('${b.id}')">${favIcon(b.fav)}${b.fav ? 'Unfavourite' : 'Favourite'}</button>
+      <button class="cm-btn" onclick="openModal('${b.id}')">${ico('pencil', 15)}Edit</button>
       <button class="cm-btn cm-del" onclick="delBM('${b.id}')">Remove</button>
     </div>`}
   </div>
@@ -1586,7 +1605,7 @@ function renderSidebar() {
     <div class="sb-item ${on ? 'on' : ''}" onclick="setFilter('col:${col.id}', this)">
       <span class="sb-tag-row">
         <span class="sb-lbl">
-          <span class="sb-ico" style="font-size:11px">▤</span>
+          <span class="sb-ico">${ico('folder', 15)}</span>
           <span class="sb-lbl-text">${x(col.name)}</span>${col.share_token ? '<span class="col-shared-dot" title="Shared"></span>' : ''}
         </span>
         <span style="display:flex;align-items:center;gap:4px;flex-shrink:0">
@@ -1846,7 +1865,7 @@ function allUniqueTags() {
 // ── PILLS ─────────────────────────────────────────────────────
 function renderPills() {
   const tags = S.guestMode ? [] : allUniqueTags();
-  const base = [{ l: '♥ Favourites', v: 'fav' }, { l: '◷ Last 7 days', v: 'recent' }, { l: '◈ This month', v: 'month' }, { l: 'Untagged', v: 'untagged' }];
+  const base = [{ l: 'Favourites', v: 'fav' }, { l: 'Last 7 days', v: 'recent' }, { l: 'This month', v: 'month' }, { l: 'Untagged', v: 'untagged' }];
   const pill = (p, cls = '') => `<div class="pill ${cls} ${S.filter === p.v ? 'on' : ''}" onclick="setFilter('${String(p.v).replace(/'/g, "\\'")}', null)">${x(p.l)}</div>`;
   const el = document.getElementById('pills');
 
@@ -1857,7 +1876,7 @@ function renderPills() {
     : [...tags].sort((a, b) => (counts[b] || 0) - (counts[a] || 0) || a.localeCompare(b));
   if (!S.pillsExpanded && tags.includes(S.filter)) order = [S.filter, ...order.filter(t => t !== S.filter)];
 
-  let html = pill({ l: 'All', v: 'all' }) + base.map(p => pill(p)).join('');
+  let html = pill({ l: 'All', v: 'all' }, 'pill-link') + base.map(p => pill(p, 'pill-link')).join('');
   if (tags.length) html += '<span class="pill-divider" aria-hidden="true"></span>' + order.map(t => pill({ l: t, v: t }, 'pill-tag')).join('');
   if (tags.length) html += `<button class="pill pill-more" onclick="togglePills()">${S.pillsExpanded ? 'Show fewer' : 'More'}</button>`;
   el.innerHTML = html;
@@ -2169,10 +2188,10 @@ async function toggleFav(id) {
   // Update just this card's buttons — no need to redraw the whole library
   document.querySelectorAll(`[onclick*="toggleFav('${id}')"]`).forEach(el => {
     if (el.classList.contains('cm-btn')) {
-      el.textContent = b.fav ? '♥ Unfavourite' : '♡ Favourite';
+      el.innerHTML = favIcon(b.fav) + (b.fav ? 'Unfavourite' : 'Favourite');
     } else {
       el.classList.toggle('fav-on', b.fav);
-      el.textContent = b.fav ? '♥' : '♡';
+      el.innerHTML = favIcon(b.fav);
       el.title = b.fav ? 'Remove from favourites' : 'Add to favourites';
     }
     el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); // heart pop
@@ -2565,16 +2584,16 @@ function renderFilterSheet() {
       const on = S.filter === 'col:' + col.id;
       return `<div class="sheet-col" id="sheet-col-${col.id}">
         <div class="sheet-item ${on ? 'on' : ''}" onclick="applySheetFilter('col:${col.id}')">
-          <span class="sheet-ico" style="font-size:11px">▤</span>
+          <span class="sheet-ico">${ico('folder', 16)}</span>
           <span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${x(col.name)}</span>
           <span class="sheet-n">${count}</span>
           <button class="sheet-row-more" aria-label="Options for ${x(col.name)}" onclick="event.stopPropagation();toggleSheetColMenu('${col.id}')">⋯</button>
         </div>
         <div class="sheet-col-menu">
-          <button class="cm-btn" onclick="renameCollection('${col.id}')">✎ Rename</button>
+          <button class="cm-btn" onclick="renameCollection('${col.id}')">${ico('pencil', 15)}Rename</button>
           ${col.share_token
-            ? `<button class="cm-btn" onclick="copyShareLink('${col.share_token}')">Copy link</button>`
-            : `<button class="cm-btn" onclick="enableSharing('${col.id}')">Share</button>`}
+            ? `<button class="cm-btn" onclick="copyShareLink('${col.share_token}')">${ico('link', 15)}Copy link</button>`
+            : `<button class="cm-btn" onclick="enableSharing('${col.id}')">${ico('share', 15)}Share</button>`}
           <button class="cm-btn cm-del" onclick="deleteCollectionFromSheet('${col.id}')">Delete</button>
         </div>
       </div>`;

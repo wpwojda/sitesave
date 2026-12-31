@@ -16,7 +16,7 @@
 <meta name="twitter:description" content="Sitesave captures a screenshot of every site you save, so you can browse your references visually. For creatives who collect.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600&family=Geist+Mono:wght@300;400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=2.8">
+<link rel="stylesheet" href="styles.css?v=2.9">
 <style>
 .save-limit-warn{display:flex;align-items:flex-start;gap:8px;padding:10px 12px;margin-bottom:12px;background:#fef3cd;border:1px solid #f5c842;border-radius:6px;font-size:13px;color:#7a5c00;line-height:1.45}
 .pro-nudge{display:none;align-items:center;justify-content:space-between;gap:12px;padding:10px 14px;margin:0 0 12px;background:#fef3cd;border:1px solid #f5c842;border-radius:6px;font-size:13px;color:#7a5c00;line-height:1.45}
@@ -358,15 +358,15 @@ loop();
     <div class="sb-sec">
       <div class="sb-hd">Library</div>
       <div class="sb-item on" onclick="setFilter('all', this)">
-        <span class="sb-lbl"><span class="sb-ico">⊞</span>All</span>
+        <span class="sb-lbl"><span class="sb-ico"><svg class="ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v4a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1l0 -4"/><path d="M14 5a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v4a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1l0 -4"/><path d="M4 15a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v4a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1l0 -4"/><path d="M14 15a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v4a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1l0 -4"/></svg></span>All</span>
         <span class="sb-n" id="cnt-all">0</span>
       </div>
       <div class="sb-item" onclick="setFilter('fav', this)">
-        <span class="sb-lbl"><span class="sb-ico">♥</span>Favourites</span>
+        <span class="sb-lbl"><span class="sb-ico"><svg class="ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19.5 12.572l-7.5 7.428l-7.5 -7.428a5 5 0 1 1 7.5 -6.566a5 5 0 1 1 7.5 6.572"/></svg></span>Favourites</span>
         <span class="sb-n" id="cnt-fav">0</span>
       </div>
       <div class="sb-item" onclick="setFilter('recent', this)">
-        <span class="sb-lbl"><span class="sb-ico">◷</span>Last 7 days</span>
+        <span class="sb-lbl"><span class="sb-ico"><svg class="ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0"/><path d="M12 7v5l3 3"/></svg></span>Last 7 days</span>
         <span class="sb-n" id="cnt-rec">0</span>
       </div>
     </div>
@@ -574,15 +574,15 @@ loop();
     <div class="sheet-sec">
       <div class="sheet-hd">Library</div>
       <div class="sheet-item" data-filter="all" onclick="applySheetFilter('all')">
-        <span class="sheet-ico">⊞</span> All
+        <span class="sheet-ico"><svg class="ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v4a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1l0 -4"/><path d="M14 5a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v4a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1l0 -4"/><path d="M4 15a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v4a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1l0 -4"/><path d="M14 15a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v4a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1l0 -4"/></svg></span> All
         <span class="sheet-n" id="sheet-cnt-all">0</span>
       </div>
       <div class="sheet-item" data-filter="fav" onclick="applySheetFilter('fav')">
-        <span class="sheet-ico">♥</span> Favourites
+        <span class="sheet-ico"><svg class="ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19.5 12.572l-7.5 7.428l-7.5 -7.428a5 5 0 1 1 7.5 -6.566a5 5 0 1 1 7.5 6.572"/></svg></span> Favourites
         <span class="sheet-n" id="sheet-cnt-fav">0</span>
       </div>
       <div class="sheet-item" data-filter="recent" onclick="applySheetFilter('recent')">
-        <span class="sheet-ico">◷</span> Last 7 days
+        <span class="sheet-ico"><svg class="ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0"/><path d="M12 7v5l3 3"/></svg></span> Last 7 days
         <span class="sheet-n" id="sheet-cnt-rec">0</span>
       </div>
     </div>
@@ -606,7 +606,7 @@ loop();
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="app.js?v=3.3"></script>
+<script src="app.js?v=3.4"></script>
 <!-- DELETE COLLECTION MODAL -->
 <div class="del-col-ov hidden" id="del-col-ov" onclick="if(event.target===this)closeDelColModal()">
   <div class="del-col-modal">
