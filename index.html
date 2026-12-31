@@ -5,15 +5,15 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Sitesave · Save sites, browse visually</title>
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
-<meta name="description" content="Sitesave captures a screenshot of every site you save, so you can browse your references visually. For creatives who collect.">
+<meta name="description" content="Sitesave captures a screenshot of every site you save, so you can browse your references visually. For those who collect.">
 <meta property="og:title" content="Sitesave · Save sites, browse visually">
-<meta property="og:description" content="Sitesave captures a screenshot of every site you save, so you can browse your references visually. For creatives who collect.">
+<meta property="og:description" content="Sitesave captures a screenshot of every site you save, so you can browse your references visually. For those who collect.">
 <meta property="og:url" content="https://sitesave.co.uk/">
 <meta property="og:image" content="https://sitesave.co.uk/og-image.png">
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="Sitesave · Save sites, browse visually">
-<meta name="twitter:description" content="Sitesave captures a screenshot of every site you save, so you can browse your references visually. For creatives who collect.">
+<meta name="twitter:description" content="Sitesave captures a screenshot of every site you save, so you can browse your references visually. For those who collect.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600&family=Geist+Mono:wght@300;400&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css?v=3.7">
@@ -97,7 +97,7 @@
 <!-- LANDING SCREEN -->
 <div class="landing hidden" id="landing">
   <div class="landing-hero">
-    <div class="landing-eyebrow">For creatives who collect</div>
+    <div class="landing-eyebrow">For those who collect</div>
     <h1 class="landing-headline">Save any website.<br>Find it when it matters.</h1>
     <p class="landing-body">Every site you save becomes a screenshot you can browse. Sort them into collections, then share them with a link.</p>
     <div class="landing-actions">
@@ -407,25 +407,13 @@ loop();
       <div class="topbar-r">
         <div class="grid-btns">
           <button class="grid-btn on" data-cols="2" onclick="setGridCols(2)" title="2 columns">
-            <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
-              <rect x="1" y="1" width="5" height="12" rx="1" stroke="currentColor" stroke-width="1.3"/>
-              <rect x="8" y="1" width="5" height="12" rx="1" stroke="currentColor" stroke-width="1.3"/>
-            </svg>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M12 4v16"/></svg>
           </button>
           <button class="grid-btn" data-cols="3" onclick="setGridCols(3)" title="3 columns">
-            <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
-              <rect x="1" y="1" width="3" height="12" rx="1" stroke="currentColor" stroke-width="1.3"/>
-              <rect x="5.5" y="1" width="3" height="12" rx="1" stroke="currentColor" stroke-width="1.3"/>
-              <rect x="10" y="1" width="3" height="12" rx="1" stroke="currentColor" stroke-width="1.3"/>
-            </svg>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M9.33 4v16"/><path d="M14.67 4v16"/></svg>
           </button>
           <button class="grid-btn" data-cols="4" onclick="setGridCols(4)" title="4 columns">
-            <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
-              <rect x="1" y="1" width="2.5" height="12" rx="1" stroke="currentColor" stroke-width="1.3"/>
-              <rect x="4.5" y="1" width="2.5" height="12" rx="1" stroke="currentColor" stroke-width="1.3"/>
-              <rect x="8" y="1" width="2.5" height="12" rx="1" stroke="currentColor" stroke-width="1.3"/>
-              <rect x="11" y="1" width="2" height="12" rx="1" stroke="currentColor" stroke-width="1.3"/>
-            </svg>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 4v16"/><path d="M12 4v16"/><path d="M16 4v16"/></svg>
           </button>
         </div>
         <select class="sort-sel" onchange="S.sort=this.value;renderCards()">
