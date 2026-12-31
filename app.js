@@ -215,6 +215,7 @@ async function init() {
 
 // ── GUEST MODE ────────────────────────────────────────────────
 function enterGuest() {
+  hideOnboardingUI(); // tooltips belong to the signed-in app, not the homepage
   BM = [...PLACEHOLDERS];
   document.getElementById('btn-save-site').classList.add('hidden');
   document.getElementById('user-menu').classList.add('hidden');
@@ -2517,6 +2518,7 @@ const ONBOARDING_STEPS = [
 let _onboardingStep = 0;
 
 function startOnboarding() {
+  if (S.guestMode || !CURRENT_USER) return; // signed out before the tour started
   _onboardingStep = 0;
   showOnboardingStep();
 }
@@ -2603,6 +2605,15 @@ function finishOnboarding() {
 
 function removeOnboardingTooltip() {
   document.getElementById('onboarding-tip')?.remove();
+}
+
+// Clears every tour tooltip and highlight without marking the tour as seen
+// (used on sign-out / account deletion)
+function hideOnboardingUI() {
+  removeOnboardingTooltip();
+  if (typeof removeModalTip === 'function') removeModalTip();
+  document.getElementById('kb-hint')?.remove();
+  document.querySelectorAll('.onboarding-highlight').forEach(el => el.classList.remove('onboarding-highlight'));
 }
 
 function showKeyboardHint() {
