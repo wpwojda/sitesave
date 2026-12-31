@@ -2343,3 +2343,31 @@ body.sb-resizing .grid, body.sb-resizing .card { transition: none; animation: no
   letter-spacing: 0; text-transform: none; color: var(--text2);
 }
 .share-error .empty-icon { display: flex; justify-content: center; }
+
+/* Share confirmation window */
+.share-dlg-ov {
+  position: fixed; inset: 0; z-index: 1500;
+  background: rgba(0,0,0,.35); backdrop-filter: blur(2px);
+  display: flex; align-items: center; justify-content: center; padding: 20px;
+  animation: fi .15s ease;
+}
+.share-dlg {
+  width: 100%; max-width: 420px;
+  background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+  padding: 22px; box-shadow: 0 20px 50px -20px rgba(0,0,0,.35);
+  animation: mu .18s ease;
+}
+.share-dlg-title {
+  display: flex; align-items: center; gap: 8px;
+  font-size: 17px; font-weight: 600; letter-spacing: -.02em; color: var(--text);
+}
+.share-dlg-title .ico { color: var(--accent-text); }
+.share-dlg-sub { font-size: 14px; color: var(--text2); line-height: 1.5; margin: 6px 0 16px; }
+.share-dlg-url { font-family: 'Geist Mono', monospace; font-size: 12px; color: var(--text2); }
+.share-dlg-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
+.share-dlg-actions button { height: 38px; padding: 0 16px; display: inline-flex; align-items: center; gap: 6px; }
+.share-dlg-actions .btn-add.copied { background: #1d7a5a; border-color: #1d7a5a; }
+@keyframes fi { from { opacity: 0; } to { opacity: 1; } }
+
+/* Toasts: interface font, not mono */
+.toast { font-family: 'Geist', sans-serif; letter-spacing: 0; }

@@ -659,6 +659,7 @@ async function signOut() {
   document.getElementById('kb-hint')?.remove();
   // Sign out — SIGNED_OUT event fires and calls enterGuest() cleanly
   await sb.auth.signOut({ scope: 'local' });
+  toast('Signed out');
 }
 
 async function deleteAccount() {
@@ -895,7 +896,10 @@ async function dbInsert(bm, attempt = 1) {
     if (error) {
       if (error.code === 'P0001' || error.message?.includes('Save limit reached')) {
         clearStatus();
-        toast('You\'ve reached the 50 site limit. Review and delete some saves to free up space.');
+        const lim = getActiveLimit();
+        toast(lim === PRO_SAVE_LIMIT
+          ? `You've reached the ${PRO_SAVE_LIMIT}-site Pro limit. Remove some saves to make room.`
+          : `You've reached the ${FREE_SAVE_LIMIT}-site free limit. Upgrade to Pro for ${PRO_SAVE_LIMIT}.`);
         return null;
       }
       if (attempt < 3) {
@@ -904,7 +908,7 @@ async function dbInsert(bm, attempt = 1) {
         return dbInsert(bm, attempt + 1);
       }
       clearStatus();
-      toast('Error: ' + error.message);
+      toast('Couldn\'t save this site. Try again.');
       console.error(error);
       return null;
     }
@@ -925,12 +929,14 @@ async function dbInsert(bm, attempt = 1) {
 async function dbUpdate(id, fields) {
   if (fields.tags) fields.tags = JSON.stringify(fields.tags);
   const { error } = await sb.from('bookmarks').update(fields).eq('id', id);
-  if (error) { toast('Error: ' + error.message); console.error(error); }
+  if (error) { toast('Couldn\'t save your changes. Try again.'); console.error(error); return false; }
+  return true;
 }
 
 async function dbDelete(id) {
   const { error } = await sb.from('bookmarks').delete().eq('id', id);
-  if (error) { toast('Error removing'); console.error(error); }
+  if (error) { toast('Couldn\'t remove this site. Try again.'); console.error(error); return false; }
+  return true;
 }
 
 // ── DATABASE — COLLECTIONS ────────────────────────────────────
@@ -948,31 +954,34 @@ async function dbCreateCollection(name) {
     name: name.trim(),
     user_id: CURRENT_USER.id,
   }).select().single();
-  if (error) { toast('Error creating collection'); console.error(error); return null; }
+  if (error) { toast('Couldn\'t create the collection. Try again.'); console.error(error); return null; }
   return data;
 }
 
 async function dbRenameCollection(id, name) {
   const { error } = await sb.from('collections').update({ name: name.trim() }).eq('id', id);
-  if (error) { toast('Error renaming collection'); console.error(error); }
+  if (error) { toast('Couldn\'t rename the collection. Try again.'); console.error(error); return false; }
+  return true;
 }
 
 async function dbDeleteCollection(id) {
   const { error } = await sb.from('collections').delete().eq('id', id);
-  if (error) { toast('Error deleting collection'); console.error(error); }
+  if (error) { toast('Couldn\'t delete the collection. Try again.'); console.error(error); return false; }
+  return true;
 }
 
 async function dbEnableSharing(id) {
   const token = Array.from(crypto.getRandomValues(new Uint8Array(18)))
     .map(b => b.toString(36).padStart(2,'0')).join('').slice(0, 24);
   const { error } = await sb.from('collections').update({ share_token: token }).eq('id', id);
-  if (error) { toast('Error enabling sharing'); console.error(error); return null; }
+  if (error) { toast('Couldn\'t share the collection. Try again.'); console.error(error); return null; }
   return token;
 }
 
 async function dbDisableSharing(id) {
   const { error } = await sb.from('collections').update({ share_token: null }).eq('id', id);
-  if (error) { toast('Error revoking link'); console.error(error); }
+  if (error) { toast('Couldn\'t stop sharing. Try again.'); console.error(error); return false; }
+  return true;
 }
 
 async function dbSetBookmarkCollections(bookmarkId, collectionIds) {
@@ -982,7 +991,7 @@ async function dbSetBookmarkCollections(bookmarkId, collectionIds) {
   if (collectionIds.length > 0) {
     const rows = collectionIds.map(cid => ({ bookmark_id: bookmarkId, collection_id: cid }));
     const { error } = await sb.from('bookmark_collections').insert(rows);
-    if (error) { toast('Error updating collections'); console.error(error); }
+    if (error) { toast('Couldn\'t update this site\'s collections. Try again.'); console.error(error); }
   }
 }
 
@@ -1040,6 +1049,7 @@ const ICON_PATHS = {
   'pencil': '<path d="M4 20h4l10.5 -10.5a2.828 2.828 0 1 0 -4 -4l-10.5 10.5v4"/><path d="M13.5 6.5l4 4"/>',
   'x': '<path d="M18 6l-12 12"/><path d="M6 6l12 12"/>',
   'share': '<path d="M8 9h-1a2 2 0 0 0 -2 2v8a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-8a2 2 0 0 0 -2 -2h-1"/><path d="M12 14v-11"/><path d="M9 6l3 -3l3 3"/>',
+  'check': '<path d="M5 12l5 5l10 -10"/>',
   'link': '<path d="M9 15l6 -6"/><path d="M11 6l.463 -.536a5 5 0 0 1 7.071 7.072l-.534 .464"/><path d="M13 18l-.397 .534a5.068 5.068 0 0 1 -7.127 0a4.972 4.972 0 0 1 0 -7.071l.524 -.463"/>',
   'heart-filled': '<path d="M6.979 3.074a6 6 0 0 1 4.988 1.425l.037 .033l.034 -.03a6 6 0 0 1 4.733 -1.44l.246 .036a6 6 0 0 1 3.364 10.008l-.18 .185l-.048 .041l-7.45 7.379a1 1 0 0 1 -1.313 .082l-.094 -.082l-7.493 -7.422a6 6 0 0 1 3.176 -10.215z"/>'
 };
@@ -1704,7 +1714,7 @@ async function renameCollection(id) {
     el.querySelector('.sheet-confirm-ok').addEventListener('click', async () => {
       const val = el.querySelector('input').value.trim();
       if (!val || val === col.name) { el.remove(); return; }
-      await dbRenameCollection(id, val);
+      if (!(await dbRenameCollection(id, val))) { el.remove(); return; }
       col.name = val;
       el.remove();
       render();
@@ -1725,7 +1735,7 @@ async function renameCollection(id) {
   // Desktop — native prompt is fine
   const newName = prompt('Rename collection:', col.name);
   if (!newName || !newName.trim() || newName.trim() === col.name) return;
-  await dbRenameCollection(id, newName.trim());
+  if (!(await dbRenameCollection(id, newName.trim()))) return;
   col.name = newName.trim();
   render();
   toast('Collection renamed');
@@ -1777,7 +1787,7 @@ async function deleteCollection(id, withBookmarks = false) {
     BM = BM.filter(b => !bmIds.includes(b.id));
   }
 
-  await dbDeleteCollection(id);
+  if (!(await dbDeleteCollection(id))) return;
   COLLECTIONS = COLLECTIONS.filter(c => c.id !== id);
   BM.forEach(b => { b.collections = (b.collections || []).filter(cid => cid !== id); });
   if (S.filter === 'col:' + id) S.filter = 'all';
@@ -1790,14 +1800,50 @@ async function deleteCollection(id, withBookmarks = false) {
 
 async function enableSharing(id) {
   document.querySelectorAll('.col-dropdown').forEach(d => d.classList.add('hidden'));
+  document.querySelectorAll('.sheet-col.open').forEach(r => r.classList.remove('open'));
   const col = COLLECTIONS.find(c => c.id === id);
   if (!col) return;
   const token = await dbEnableSharing(id);
   if (!token) return;
   col.share_token = token;
   render();
-  copyShareLink(token);
-  toast('Sharing on. Link copied.');
+  showShareDialog(col);
+}
+
+// Confirmation window after sharing: shows the link with its own Copy button,
+// because browsers often block copying that happens after a wait for the server.
+function showShareDialog(col) {
+  closeShareDialog();
+  const url = `${location.origin}/share.html?c=${col.share_token}`;
+  const ov = document.createElement('div');
+  ov.className = 'share-dlg-ov';
+  ov.id = 'share-dlg-ov';
+  ov.onclick = e => { if (e.target === ov) closeShareDialog(); };
+  ov.innerHTML = `
+    <div class="share-dlg" role="dialog" aria-modal="true" aria-labelledby="share-dlg-title">
+      <div class="share-dlg-title" id="share-dlg-title">${ico('link', 16)}“${x(col.name)}” is shared</div>
+      <p class="share-dlg-sub">Anyone with this link can view the collection. They don't need an account.</p>
+      <input class="finput share-dlg-url" id="share-dlg-url" type="text" readonly value="${x(url)}" onclick="this.select()">
+      <div class="share-dlg-actions">
+        <button class="btn-ghost" onclick="closeShareDialog()">Done</button>
+        <button class="btn-add" id="share-dlg-copy" onclick="copyFromShareDialog()">Copy link</button>
+      </div>
+    </div>`;
+  document.body.appendChild(ov);
+  document.getElementById('share-dlg-copy').focus();
+}
+
+function copyFromShareDialog() {
+  const input = document.getElementById('share-dlg-url');
+  const btn = document.getElementById('share-dlg-copy');
+  const done = () => { btn.innerHTML = `${ico('check', 15)}Copied`; btn.classList.add('copied'); };
+  navigator.clipboard.writeText(input.value).then(done).catch(() => {
+    input.select(); document.execCommand('copy'); done(); // older browsers
+  });
+}
+
+function closeShareDialog() {
+  document.getElementById('share-dlg-ov')?.remove();
 }
 
 async function revokeSharing(id) {
@@ -1805,15 +1851,21 @@ async function revokeSharing(id) {
   const col = COLLECTIONS.find(c => c.id === id);
   if (!col) return;
   if (!confirm('Revoke the share link? Anyone with the current link will no longer be able to view this collection.')) return;
-  await dbDisableSharing(id);
+  if (!(await dbDisableSharing(id))) return;
   col.share_token = null;
   render();
-  toast('Share link revoked');
+  toast(`"${col.name}" is no longer shared`);
 }
 
 function copyShareLink(token) {
+  document.querySelectorAll('.col-dropdown').forEach(d => d.classList.add('hidden'));
   const url = `${location.origin}/share.html?c=${token}`;
-  navigator.clipboard.writeText(url).then(() => toast('Link copied. Anyone with it can view this collection, no account needed.'));
+  navigator.clipboard.writeText(url)
+    .then(() => toast('Link copied'))
+    .catch(() => { // copying blocked: show the link instead
+      const col = COLLECTIONS.find(c => c.share_token === token);
+      if (col) showShareDialog(col);
+    });
 }
 
 async function createCollection() {
@@ -1846,14 +1898,17 @@ function deleteTagCategory(tag, skipConfirm = false) {
     if (!confirm(`Delete tag "${tag}"?\n\nThis will remove it from ${affected.length} site${affected.length !== 1 ? 's' : ''}. The sites themselves will not be deleted.`)) return;
   }
   const lower = tag.toLowerCase();
-  affected.forEach(b => {
+  const updates = affected.map(b => {
     b.tags = b.tags.filter(t => t.toLowerCase() !== lower);
-    dbUpdate(b.id, { tags: b.tags });
+    return dbUpdate(b.id, { tags: b.tags });
   });
   if (S.filter.toLowerCase() === lower) S.filter = 'all';
   render();
   closeFilterSheet();
-  toast(`Tag "${tag}" deleted`);
+  Promise.all(updates).then(results => {
+    if (results.every(Boolean)) toast(`Tag "${tag}" deleted`);
+    // if any failed, dbUpdate has already shown "Couldn't save your changes"
+  });
 }
 
 function allUniqueTags() {
@@ -2153,11 +2208,11 @@ async function saveBM() {
 
   if (S.editId) {
     const idx = BM.findIndex(b => b.id == S.editId);
-    await dbUpdate(S.editId, { url, name, tags });
+    if (!(await dbUpdate(S.editId, { url, name, tags }))) { resetBtn(); return; } // keep the window open
     await dbSetBookmarkCollections(S.editId, collections);
     BM[idx] = { ...BM[idx], url, name, tags, collections };
     resetBtn();
-    toast('Updated');
+    toast('Changes saved');
     closeModal(); render();
   } else {
     localStorage.setItem('sitesave-saved', 'true');
@@ -2166,7 +2221,7 @@ async function saveBM() {
     if (!row) return;
     await dbSetBookmarkCollections(row.id, collections);
     BM.unshift({ id: row.id, url, name, tags, color: S.color, fav: false, date: new Date(row.created_at).getTime(), collections });
-    toast('Saved');
+    toast(`Saved ${name}`);
     closeModal(); render();
   }
 }
@@ -2203,17 +2258,18 @@ async function toggleFav(id) {
     animateCardOut(cardEl).then(afterCardRemoved);
   }
 
-  await dbUpdate(id, { fav: b.fav });
+  if (!(await dbUpdate(id, { fav: b.fav }))) { b.fav = !b.fav; render(); } // failed: undo
 }
 
 async function delBM(id) {
   if (!confirm('Remove this site?')) return;
   const cardEl = document.getElementById('thumb-' + id)?.closest('.card');
+  const deleting = dbDelete(id);           // start straight away, alongside the animation
   await animateCardOut(cardEl);
+  if (!(await deleting)) { render(); return; } // failed: the card comes back, with an error message
   BM = BM.filter(b => b.id != id);
   afterCardRemoved();
   toast('Removed');
-  await dbDelete(id);
 }
 
 // Removal animation: the card fades out, then the others glide into the gap.
@@ -2314,7 +2370,7 @@ function toast(msg) {
 
 // ── KEYBOARD ──────────────────────────────────────────────────
 document.addEventListener('keydown', e => {
-  if (e.key === 'Escape') { closeFilterSheet();
+  if (e.key === 'Escape') { closeShareDialog(); closeFilterSheet();
     document.getElementById('col-dropdown-list')?.classList.add('hidden');
     closePreview(); closeModal();
   }
