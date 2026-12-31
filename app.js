@@ -534,7 +534,7 @@ async function signInWithGoogle() {
     }
   });
   if (error) {
-    toast('Sign in failed — ' + error.message);
+    toast('Sign in failed: ' + error.message);
     if (btn) { btn.textContent = 'Sign in'; btn.disabled = false; }
   }
 }
@@ -700,7 +700,7 @@ async function deleteAccount() {
 
   } catch(e) {
     console.warn('Delete account error:', e);
-    toast('Could not delete account — please contact support');
+    toast('Could not delete your account. Please contact support.');
   }
 }
 
@@ -834,11 +834,11 @@ async function loadBookmarks() {
       enterGuest();
       setTimeout(() => {
         openAuthModal('signin');
-        showAuthError('signin-error', 'Your session expired — please sign in again.');
+        showAuthError('signin-error', 'Your session expired. Please sign in again.');
       }, 100);
       return;
     }
-    showStatus('Unable to load your collection right now — please refresh to try again.', 'error');
+    showStatus('Your library couldn\'t load. Refresh the page to try again.', 'error');
     console.error(error);
     render();
     return;
@@ -917,7 +917,7 @@ async function dbInsert(bm, attempt = 1) {
       return dbInsert(bm, attempt + 1);
     }
     clearStatus();
-    showStatus('Could not save right now — our servers may be temporarily busy. Try again in a moment.', 'error');
+    showStatus('Could not save right now. Our servers may be busy, so try again in a moment.', 'error');
     return null;
   }
 }
@@ -1077,7 +1077,7 @@ function renderCards() {
     const total = BM.length;
     const limit = getActiveLimit();
     if (limit === Infinity) {
-      pgCount.textContent = `${total} / unlimited saves`;
+      pgCount.textContent = `${total} save${total !== 1 ? 's' : ''}`;
     } else {
       pgCount.textContent = `${total} / ${limit} saves`;
     }
@@ -1362,7 +1362,7 @@ function retryScreenshot(id, url) {
   errEl.style.display = 'none';
   if (shimmer) shimmer.style.display = '';
   img.onload  = () => { if (shimmer) shimmer.style.display = 'none'; img.classList.add('loaded'); };
-  img.onerror = () => { if (shimmer) shimmer.style.display = 'none'; errEl.style.display = 'flex'; toast('Still unavailable — site may block screenshots'); };
+  img.onerror = () => { if (shimmer) shimmer.style.display = 'none'; errEl.style.display = 'flex'; toast('Still unavailable. This site may block screenshots.'); };
   img.src = `${WORKER_URL}/?url=${encodeURIComponent(url)}&bust=${Date.now()}`;
 }
 function openPreview(id) {
@@ -1797,7 +1797,7 @@ async function enableSharing(id) {
   col.share_token = token;
   render();
   copyShareLink(token);
-  toast('Sharing enabled — link copied');
+  toast('Sharing on. Link copied.');
 }
 
 async function revokeSharing(id) {
@@ -1813,7 +1813,7 @@ async function revokeSharing(id) {
 
 function copyShareLink(token) {
   const url = `${location.origin}/share.html?c=${token}`;
-  navigator.clipboard.writeText(url).then(() => toast('Link copied — anyone can view this collection without an account'));
+  navigator.clipboard.writeText(url).then(() => toast('Link copied. Anyone with it can view this collection, no account needed.'));
 }
 
 async function createCollection() {
@@ -2020,7 +2020,7 @@ function showCollectionTip() {
   const tip = document.createElement('div');
   tip.id = 'col-tip';
   tip.className = 'col-tip';
-  tip.textContent = 'New — add this site to a collection';
+  tip.textContent = 'New: add this site to a collection';
   wrap.appendChild(tip);
   setTimeout(() => tip?.remove(), 3500);
 }
@@ -2051,7 +2051,7 @@ function renderCollectionDropdown() {
   const wrap = document.getElementById('col-select-wrap');
   if (!wrap) return;
   if (COLLECTIONS.length === 0) {
-    wrap.innerHTML = `<div class="col-empty-hint">No collections yet — <button class="col-inline-create" onclick="createCollectionFromModal()">create one</button></div>`;
+    wrap.innerHTML = `<div class="col-empty-hint">No collections yet. <button class="col-inline-create" onclick="createCollectionFromModal()">Create one</button></div>`;
     return;
   }
   wrap.innerHTML = `
@@ -2248,7 +2248,7 @@ function afterCardRemoved() {
   if (!pgCount) return;
   if (CURRENT_USER && S.filter === 'all' && !document.getElementById('q').value.trim()) {
     const limit = getActiveLimit();
-    pgCount.textContent = limit === Infinity ? `${BM.length} / unlimited saves` : `${BM.length} / ${limit} saves`;
+    pgCount.textContent = limit === Infinity ? `${BM.length} save${BM.length !== 1 ? 's' : ''}` : `${BM.length} / ${limit} saves`;
   } else {
     const n = visible().length;
     pgCount.textContent = `${n} site${n !== 1 ? 's' : ''}`;
@@ -2665,7 +2665,7 @@ function toggleTagEdit() {
 
 // ── MODAL FIELD TIPS ─────────────────────────────────────────
 const MODAL_TIPS = [
-  { target: 'f-url',         title: 'Paste a URL', text: 'Any website URL — Sitesave captures a screenshot automatically.', position: 'below' },
+  { target: 'f-url',         title: 'Paste a URL', text: 'Any website URL. Sitesave captures a screenshot automatically.', position: 'below' },
   { target: 'f-name',        title: 'Name', text: 'Auto-filled from the domain. Edit it to something more descriptive if you like.', position: 'below' },
   { target: 'tag-wrap',      title: 'Tags', text: 'Add keywords to organise your collection. Press Enter or comma to add each one.', position: 'below' },
   { target: 'col-select-wrap', title: 'Collections', text: 'Assign this site to one or more collections to group related saves together.', position: 'above' },
@@ -2739,7 +2739,7 @@ const ONBOARDING_STEPS = [
   {
     target: 'sb-collections',
     title: 'Create collections',
-    text: 'Group saved sites by project, client or theme — and share them with others.',
+    text: 'Group saved sites by project, client or theme, and share them with others.',
     position: 'right',
     desktopOnly: true,
   },
