@@ -1185,6 +1185,9 @@ function card(b, i) {
   // Tag chips removed from cards — filtering via pills/sidebar only
   const actions = isPlaceholder ? '' : `
     <div class="card-actions">
+      <div class="ca ca-more" role="button" aria-label="Actions"
+           onclick="event.stopPropagation();toggleCardActions(this)"
+           title="Actions">⋯</div>
       <div class="ca ${b.fav ? 'fav-on' : ''}"
            onclick="event.stopPropagation();toggleFav('${b.id}')"
            title="${b.fav ? 'Remove from favourites' : 'Add to favourites'}">${b.fav ? '♥' : '♡'}</div>
@@ -1221,6 +1224,19 @@ function card(b, i) {
   </div>
 </div>`;
 }
+
+// Phones: card actions sit behind one ⋯ button so screenshots stay clear
+function toggleCardActions(btn) {
+  const wrap = btn.closest('.card-actions');
+  const isOpen = wrap.classList.contains('open');
+  document.querySelectorAll('.card-actions.open').forEach(el => el.classList.remove('open'));
+  if (!isOpen) wrap.classList.add('open');
+}
+document.addEventListener('click', e => {
+  if (!e.target.closest('.card-actions')) {
+    document.querySelectorAll('.card-actions.open').forEach(el => el.classList.remove('open'));
+  }
+});
 
 // ── SCREENSHOT LOADING ────────────────────────────────────────
 // ── SCREENSHOT LAZY LOADING ──────────────────────────────────
@@ -1513,7 +1529,7 @@ function renderSidebar() {
       <span class="sb-tag-row">
         <span class="sb-lbl">
           <span class="sb-ico" style="font-size:11px">▤</span>
-          ${x(col.name)}${col.share_token ? '<span class="col-shared-dot" title="Shared"></span>' : ''}
+          <span class="sb-lbl-text">${x(col.name)}</span>${col.share_token ? '<span class="col-shared-dot" title="Shared"></span>' : ''}
         </span>
         <span style="display:flex;align-items:center;gap:4px;flex-shrink:0">
           <span class="sb-n">${count}</span>
@@ -1559,7 +1575,7 @@ function renderSidebar() {
     const dotColor = matches[0]?.color || '#6b6a67';
     return `<div class="sb-item ${on ? 'on' : ''}" onclick="setFilter('${x(tag)}', this)">
       <span class="sb-tag-row">
-        <span class="sb-lbl"><span class="tag-dot" style="background:${dotColor}"></span>${x(tag)}</span>
+        <span class="sb-lbl"><span class="tag-dot" style="background:${dotColor}"></span><span class="sb-lbl-text">${x(tag)}</span></span>
         <span style="display:flex;align-items:center;gap:4px;flex-shrink:0">
           <span class="sb-n">${matches.length}</span>
           <button class="sb-del-tag" title="Delete tag"
@@ -1772,12 +1788,49 @@ function allUniqueTags() {
 // ── PILLS ─────────────────────────────────────────────────────
 function renderPills() {
   const tags = S.guestMode ? [] : allUniqueTags();
-  const base = [{ l: 'All', v: 'all' }, { l: '♥ Favourites', v: 'fav' }, { l: '◷ Last 7 days', v: 'recent' }, { l: '◈ This month', v: 'month' }, { l: 'Untagged', v: 'untagged' }];
-  const all  = [...base, ...tags.map(t => ({ l: t, v: t }))];
-  document.getElementById('pills').innerHTML = all.map(p =>
-    `<div class="pill ${S.filter === p.v ? 'on' : ''}" onclick="setFilter('${p.v}', null)">${x(p.l)}</div>`
-  ).join('');
+  const base = [{ l: '♥ Favourites', v: 'fav' }, { l: '◷ Last 7 days', v: 'recent' }, { l: '◈ This month', v: 'month' }, { l: 'Untagged', v: 'untagged' }];
+  const pill = (p, cls = '') => `<div class="pill ${cls} ${S.filter === p.v ? 'on' : ''}" onclick="setFilter('${String(p.v).replace(/'/g, "\\'")}', null)">${x(p.l)}</div>`;
+  const el = document.getElementById('pills');
+
+  // Collapsed: most-used tags first, with the selected tag always at the front
+  const counts = {};
+  BM.forEach(b => (b.tags || []).forEach(t => { counts[t] = (counts[t] || 0) + 1; }));
+  let order = S.pillsExpanded ? tags
+    : [...tags].sort((a, b) => (counts[b] || 0) - (counts[a] || 0) || a.localeCompare(b));
+  if (!S.pillsExpanded && tags.includes(S.filter)) order = [S.filter, ...order.filter(t => t !== S.filter)];
+
+  let html = pill({ l: 'All', v: 'all' }) + base.map(p => pill(p)).join('');
+  if (tags.length) html += '<span class="pill-divider" aria-hidden="true"></span>' + order.map(t => pill({ l: t, v: t }, 'pill-tag')).join('');
+  if (tags.length) html += `<button class="pill pill-more" onclick="togglePills()">${S.pillsExpanded ? 'Show fewer' : 'More'}</button>`;
+  el.innerHTML = html;
+
+  if (S.pillsExpanded || !el.offsetParent) return; // phones hide this row, nothing to measure
+  // Keep to one row: drop the least-used tags until "+ N more" fits on the first line
+  const more = el.querySelector('.pill-more');
+  if (!more) return;
+  const firstTop = el.firstElementChild.offsetTop;
+  const tagEls = [...el.querySelectorAll('.pill-tag')];
+  let hidden = 0;
+  more.textContent = '+ 0 more';
+  while (tagEls.length && more.offsetTop > firstTop) {
+    tagEls.pop().remove();
+    hidden++;
+    more.textContent = `+ ${hidden} more`;
+  }
+  if (hidden === 0) more.remove();
 }
+
+function togglePills() {
+  S.pillsExpanded = !S.pillsExpanded;
+  renderPills();
+}
+
+// Re-fit the pill row when the window changes size
+let _pillsResize;
+window.addEventListener('resize', () => {
+  clearTimeout(_pillsResize);
+  _pillsResize = setTimeout(() => { if (!S.pillsExpanded) renderPills(); }, 150);
+});
 
 function setFilter(f, el) {
   updateFilterBtn();
@@ -2338,6 +2391,8 @@ function openFilterSheet() {
 
 function closeFilterSheet() {
   document.getElementById('sheet-ov').classList.add('hidden');
+  document.getElementById('filter-sheet')?.classList.remove('editing');
+  const eb = document.getElementById('sheet-edit-btn'); if (eb) eb.textContent = 'Edit';
   document.body.style.overflow = '';
   document.getElementById('sheet-confirm')?.remove();
 }
@@ -2419,18 +2474,38 @@ function renderFilterSheet() {
   if (tags.length === 0 && !untagged) {
     tagsEl.innerHTML = `<div class="sheet-empty">No tags yet.</div>`;
   } else {
-    tagsEl.innerHTML = untaggedHtml + tags.map(tag => {
-      const matches = BM.filter(b => (b.tags || []).map(t => t.toLowerCase()).includes(tag.toLowerCase()));
+    const untagPill = untagged > 0
+      ? `<button class="sheet-pill ${S.filter === 'untagged' ? 'on' : ''}" onclick="applySheetFilter('untagged')">Untagged <span class="sheet-pill-n">${untagged}</span></button>`
+      : '';
+    const search = tags.length > 12
+      ? `<input class="sheet-tag-search" id="sheet-tag-search" type="search" placeholder="Search ${tags.length} tags…" oninput="filterSheetTags(this.value)" autocomplete="off">`
+      : '';
+    tagsEl.innerHTML = search + '<div class="sheet-pills" id="sheet-pills">' + untagPill + tags.map(tag => {
+      const n = BM.filter(b => (b.tags || []).map(t => t.toLowerCase()).includes(tag.toLowerCase())).length;
       const on = S.filter.toLowerCase() === tag.toLowerCase();
-      const dotColor = matches[0]?.color || '#6b6a67';
-      return `<div class="sheet-item ${on ? 'on' : ''}" onclick="applySheetFilter('${x(tag)}')">
-        <span class="sheet-tag-dot" style="background:${dotColor}"></span>
-        <span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${x(tag)}</span>
-        <span class="sheet-n">${matches.length}</span>
-        <button class="sheet-action-btn sheet-action-del" title="Delete tag" onclick="event.stopPropagation();deleteTagCategory('${x(tag)}')">✕</button>
-      </div>`;
-    }).join('');
+      const js = x(tag).replace(/'/g, "\\'");
+      return `<span class="sheet-pill-wrap" data-tag="${x(tag.toLowerCase())}">
+        <button class="sheet-pill ${on ? 'on' : ''}" onclick="applySheetFilter('${js}')">${x(tag)} <span class="sheet-pill-n">${n}</span></button>
+        <button class="sheet-pill-del" title="Delete tag" aria-label="Delete tag ${x(tag)}" onclick="event.stopPropagation();deleteTagCategory('${js}')">✕</button>
+      </span>`;
+    }).join('') + '</div>';
   }
+}
+
+// Filter sheet: narrow the tag pills as you type
+function filterSheetTags(q) {
+  q = q.trim().toLowerCase();
+  document.querySelectorAll('#sheet-pills .sheet-pill-wrap').forEach(el => {
+    el.style.display = !q || el.dataset.tag.includes(q) ? '' : 'none';
+  });
+}
+
+// Filter sheet: delete/rename buttons only show in Edit mode
+function toggleSheetEdit() {
+  const sheet = document.getElementById('filter-sheet');
+  const on = sheet.classList.toggle('editing');
+  const btn = document.getElementById('sheet-edit-btn');
+  if (btn) btn.textContent = on ? 'Done' : 'Edit';
 }
 
 // ── MODAL FIELD TIPS ─────────────────────────────────────────
