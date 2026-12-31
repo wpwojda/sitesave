@@ -1804,7 +1804,14 @@ function renderPills() {
   if (tags.length) html += `<button class="pill pill-more" onclick="togglePills()">${S.pillsExpanded ? 'Show fewer' : 'More'}</button>`;
   el.innerHTML = html;
 
-  if (S.pillsExpanded || !el.offsetParent) return; // phones hide this row, nothing to measure
+  if (S.pillsExpanded) return;
+  if (!el.offsetParent) {
+    // Row isn't on screen yet (e.g. just after signing in), so it can't be measured.
+    // Try again on the next frame; phones hide this row on purpose, so stop there.
+    if (window.innerWidth > 640 && (S._pillRetry = (S._pillRetry || 0) + 1) < 30) requestAnimationFrame(renderPills);
+    return;
+  }
+  S._pillRetry = 0;
   // Keep to one row: drop the least-used tags until "+ N more" fits on the first line
   const more = el.querySelector('.pill-more');
   if (!more) return;
