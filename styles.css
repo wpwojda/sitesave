@@ -135,7 +135,7 @@ header {
 
 /* ── SIDEBAR ────────────────────────────────────────────────── */
 aside {
-  width: 200px; flex-shrink: 0;
+  width: var(--sb-w, 200px); flex-shrink: 0;
   border-right: 1px solid var(--border);
   padding: 16px 10px;
   background: var(--bg);
@@ -2053,14 +2053,30 @@ main { flex: 1; min-width: 0; padding: 20px 20px 60px; }
 }
 .pill-more:hover { background: var(--bg2); border-color: var(--border-md); color: var(--text); }
 
-/* Card actions: the ⋯ button only exists on touch screens */
-.ca-more { display: none; font-size: 16px; letter-spacing: .05em; }
+/* Card options on touch screens: ⋯ next to the name opens a labelled row under the card.
+   The icon buttons over the screenshot stay for mouse users (they appear on hover). */
+.foot-more, .card-menu { display: none; }
 @media (hover: none) {
-  .card-actions { opacity: 1; }
-  .card-actions .ca-more { display: flex; }
-  .card-actions .ca:not(.ca-more) { display: none; }
-  .card-actions.open .ca:not(.ca-more) { display: flex; }
-  .card-actions.open .ca-more { background: rgba(0,0,0,.82); color: #fff; }
+  .card-actions { display: none; }
+  .foot-more {
+    display: flex; align-items: center; justify-content: center;
+    width: 40px; height: 32px; margin-right: -8px; flex-shrink: 0;
+    background: none; border: none; border-radius: 6px; cursor: pointer;
+    font-size: 18px; letter-spacing: .05em; color: var(--text3);
+  }
+  .card.menu-open .foot-more { background: var(--bg2); color: var(--text); }
+  .card.menu-open .card-menu {
+    display: flex; gap: 6px; margin-top: 4px;
+    animation: mu .15s ease;
+  }
+  .cm-btn {
+    flex: 1; height: 40px; padding: 0 10px;
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    background: var(--surface); border: 1px solid var(--border-md); border-radius: 8px;
+    font-family: 'Geist', sans-serif; font-size: 14px; color: var(--text);
+    cursor: pointer; white-space: nowrap;
+  }
+  .cm-del { color: var(--danger); }
 }
 
 /* Phones: drop the full-width "New collection" button (it lives in Filter) */
@@ -2108,3 +2124,73 @@ main { flex: 1; min-width: 0; padding: 20px 20px 60px; }
   align-items: center; justify-content: center;
 }
 #filter-sheet.editing .sheet-pill-del { display: flex; }
+
+/* Phone preview: fit the screenshot instead of a fixed tall panel; stack the buttons */
+@media (max-width: 640px) {
+  .preview-panel { height: auto; max-height: 90vh; }
+  .preview-panel .preview-body { flex: 0 1 auto; min-height: 0; overflow-y: auto; }
+  .preview-panel .preview-screenshot { position: relative; inset: auto; min-height: 200px; }
+  .preview-panel.is-live { height: 85vh; }
+  .preview-panel.is-live .preview-body { flex: 1; }
+  .preview-mobile-footer { flex-direction: column-reverse; gap: 8px; }
+  .preview-mobile-footer .preview-btn-primary,
+  .preview-mobile-footer .preview-btn-secondary { flex: none; width: 100%; }
+}
+
+/* ═══ SIDEBAR RESIZE ═══════════════════════════════════════════ */
+.sb-resize {
+  position: sticky; top: 54px; height: calc(100vh - 54px);
+  width: 7px; margin-left: -4px; margin-right: -3px; flex-shrink: 0;
+  cursor: col-resize; z-index: 5;
+}
+@media (max-width: 640px) { .sb-resize { display: none; } }
+.sb-resize::after {
+  content: ''; position: absolute; top: 0; bottom: 0; left: 3px; width: 2px;
+  background: var(--accent); opacity: 0; transition: opacity .15s;
+}
+.sb-resize:hover::after, .sb-resizing .sb-resize::after { opacity: .5; }
+body.sb-resizing { cursor: col-resize; user-select: none; }
+body.sb-resizing .grid, body.sb-resizing .card { transition: none; animation: none; }
+
+/* ═══ MICRO-ANIMATIONS ═════════════════════════════════════════ */
+/* Press feedback: buttons and pills give a little as you click */
+.btn-add, .btn-ghost, .pill, .sheet-pill, .cm-btn, .theme-btn, .grid-btn, .filter-btn,
+.preview-btn, .preview-btn-primary, .preview-btn-secondary, .ca, .foot-more, .sb-item, .sheet-item {
+  transition: var(--trans), transform .12s ease, opacity .15s;
+}
+.btn-add:active, .btn-ghost:active, .pill:active, .sheet-pill:active, .cm-btn:active,
+.theme-btn:active, .grid-btn:active, .filter-btn:active, .preview-btn:active,
+.preview-btn-primary:active, .preview-btn-secondary:active, .foot-more:active { transform: scale(.96); }
+.ca:active { transform: scale(.92); }
+.sb-item:active, .sheet-item:active { transform: scale(.985); }
+
+/* Theme toggle: the icon turns as it switches */
+.theme-btn svg { transition: transform .4s cubic-bezier(.34,1.56,.64,1); }
+.theme-btn:active svg { transform: rotate(-40deg) scale(.9); }
+
+/* Card hover: a soft shadow joins the existing lift */
+.card-thumb { transition: border-color .18s, box-shadow .25s ease; }
+.card:hover .card-thumb { box-shadow: 0 10px 28px -12px rgba(0,0,0,.25); }
+
+/* Favourite: the heart pops */
+@keyframes pop { 0%{transform:scale(1)} 40%{transform:scale(1.28)} 100%{transform:scale(1)} }
+.pop { animation: pop .32s cubic-bezier(.34,1.56,.64,1); }
+
+/* Removing a card: it fades and shrinks away */
+.card.removing { opacity: 0; transform: scale(.96); transition: opacity .2s ease, transform .2s ease; pointer-events: none; }
+
+/* Expanded tags fade in in sequence */
+@keyframes pill-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+.pill-in { animation: pill-in .22s ease both; }
+
+/* Selected pill eases into its colour */
+.pill.on { transition: background .2s ease, border-color .2s ease, color .2s ease, transform .12s ease; }
+
+/* Respect people who turn motion off in their system settings */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .01ms !important; animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+  .card:hover, .card:hover .card-thumb img { transform: none; }
+}
