@@ -260,7 +260,7 @@ async function enterApp() {
   await loadProStatus();
   // Came here via "Get Pro now"? Carry on to checkout instead of the library
   if (takeProIntent()) {
-    window.location.href = 'upgrade.html?checkout=1';
+    window.location.href = 'upgrade.html?go=checkout';
     return;
   }
   render(); // refresh save counter now that tier is known
@@ -293,7 +293,7 @@ function clearProIntent() {
 }
 
 function startProSignup() {
-  if (CURRENT_USER) { window.location.href = 'upgrade.html?checkout=1'; return; }
+  if (CURRENT_USER) { window.location.href = 'upgrade.html?go=checkout'; return; }
   openAuthModal('signup'); // clears any old intent…
   setProIntent();          // …then records this one
 }

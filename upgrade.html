@@ -141,6 +141,21 @@
       margin-top: 10px; line-height: 1.5;
     }
 
+    /* While handing straight over to checkout, hide the sales page */
+    .redirect-msg { display: none; }
+    body.redirecting .upgrade-wrap { display: none; }
+    body.redirecting .redirect-msg {
+      display: flex; flex-direction: column; align-items: center; gap: 14px;
+      padding: 140px 24px; text-align: center;
+      font-size: 15px; color: var(--text2);
+    }
+    .redirect-spinner {
+      width: 22px; height: 22px; border-radius: 50%;
+      border: 2px solid var(--border); border-top-color: var(--accent);
+      animation: ss-spin .8s linear infinite;
+    }
+    @keyframes ss-spin { to { transform: rotate(360deg); } }
+
     @media (max-width: 480px) {
       .upgrade-title { font-size: 28px; }
       .price-amount { font-size: 36px; }
@@ -148,6 +163,14 @@
   </style>
 </head>
 <body>
+<script>
+  // Arriving from "Get Pro now": show a short loading message instead of the page
+  if (/[?&](go=checkout|checkout=1)/.test(location.search)) document.body.classList.add('redirecting');
+</script>
+<div class="redirect-msg" id="redirect-msg">
+  <div class="redirect-spinner"></div>
+  <div>Taking you to secure checkout…</div>
+</div>
 
 <header>
   <a class="logo" href="index.html">Sitesave</a>
@@ -297,8 +320,11 @@ function toggleTheme() {
   const btn    = document.getElementById('upgrade-btn');
   const note   = document.getElementById('upgrade-note');
   const status = document.getElementById('pro-status');
-  const autoCheckout = new URLSearchParams(window.location.search).get('checkout') === '1';
+  const _q = new URLSearchParams(window.location.search);
+  const autoCheckout = _q.get('go') === 'checkout' || _q.get('checkout') === '1';
   if (autoCheckout) history.replaceState(null, '', window.location.pathname);
+  // Show the normal page again (used whenever we are NOT heading to checkout)
+  const showPage = () => document.body.classList.remove('redirecting');
 
   try {
     // Same key and sign-in storage as app.js, so we see the user's existing sign-in
@@ -309,7 +335,7 @@ function toggleTheme() {
                 autoRefreshToken: true, persistSession: true, detectSessionInUrl: false } }
     );
     const { data: { session } } = await sb.auth.getSession();
-    if (!session?.user) return; // signed out: keep the "Create account & get Pro" link
+    if (!session?.user) { showPage(); return; } // signed out: keep the "Create account & get Pro" link
 
     // Signed in: work out their tier from their Pro date
     const { data } = await sb.rpc('get_my_profile');
@@ -345,6 +371,7 @@ function toggleTheme() {
       btn.textContent = 'Back to your library →';
       btn.href = 'index.html';
       note.textContent = '';
+      showPage();
       return;
     }
 
@@ -356,6 +383,7 @@ function toggleTheme() {
       btn.href = checkoutUrl;
       useWorkerCheckout(btn);
       note.textContent = `Your extra year starts after ${fmt(expires)}, so no days are lost.`;
+      showPage();
       return;
     }
 
@@ -366,7 +394,7 @@ function toggleTheme() {
     note.textContent = `Signed in as ${session.user.email}. Pro is added to this account.`;
     if (autoCheckout) goToCheckout();
   } catch (e) {
-    /* If anything fails, the link still works for signed-out visitors */
+    showPage(); /* If anything fails, show the page; the link still works */
   }
 })();
 </script>
