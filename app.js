@@ -973,14 +973,14 @@ async function dbDeleteCollection(id) {
 async function dbEnableSharing(id) {
   const token = Array.from(crypto.getRandomValues(new Uint8Array(18)))
     .map(b => b.toString(36).padStart(2,'0')).join('').slice(0, 24);
-  const { error } = await sb.from('collections').update({ share_token: token }).eq('id', id);
-  if (error) { toast('Couldn\'t share the collection. Try again.'); console.error(error); return null; }
+  const { data, error } = await sb.from('collections').update({ share_token: token }).eq('id', id).select('id');
+  if (error || !data?.length) { toast('Couldn\'t share the collection. Try again.'); console.error(error || 'No rows updated: check the collections update rule'); return null; }
   return token;
 }
 
 async function dbDisableSharing(id) {
-  const { error } = await sb.from('collections').update({ share_token: null }).eq('id', id);
-  if (error) { toast('Couldn\'t stop sharing. Try again.'); console.error(error); return false; }
+  const { data, error } = await sb.from('collections').update({ share_token: null }).eq('id', id).select('id');
+  if (error || !data?.length) { toast('Couldn\'t stop sharing. Try again.'); console.error(error || 'No rows updated: check the collections update rule'); return false; }
   return true;
 }
 
@@ -1833,6 +1833,33 @@ function showShareDialog(col) {
   document.getElementById('share-dlg-copy').focus();
 }
 
+// In-app yes/no window, used instead of the browser's own confirm pop-up
+function confirmDialog({ title, text, confirmLabel = 'Confirm', danger = false }) {
+  return new Promise(resolve => {
+    closeShareDialog();
+    const ov = document.createElement('div');
+    ov.className = 'share-dlg-ov';
+    ov.id = 'share-dlg-ov';
+    ov.innerHTML = `
+      <div class="share-dlg" role="alertdialog" aria-modal="true" aria-labelledby="cd-title">
+        <div class="share-dlg-title" id="cd-title">${x(title)}</div>
+        <p class="share-dlg-sub">${x(text)}</p>
+        <div class="share-dlg-actions">
+          <button class="btn-ghost" id="cd-cancel">Cancel</button>
+          <button class="btn-add ${danger ? 'btn-danger' : ''}" id="cd-ok">${x(confirmLabel)}</button>
+        </div>
+      </div>`;
+    const finish = v => { ov.remove(); document.removeEventListener('keydown', onKey); resolve(v); };
+    const onKey = e => { if (e.key === 'Escape') finish(false); };
+    ov.onclick = e => { if (e.target === ov) finish(false); };
+    document.addEventListener('keydown', onKey);
+    document.body.appendChild(ov);
+    ov.querySelector('#cd-cancel').onclick = () => finish(false);
+    ov.querySelector('#cd-ok').onclick = () => finish(true);
+    ov.querySelector('#cd-cancel').focus();
+  });
+}
+
 function copyFromShareDialog() {
   const input = document.getElementById('share-dlg-url');
   const btn = document.getElementById('share-dlg-copy');
@@ -1850,7 +1877,13 @@ async function revokeSharing(id) {
   document.querySelectorAll('.col-dropdown').forEach(d => d.classList.add('hidden'));
   const col = COLLECTIONS.find(c => c.id === id);
   if (!col) return;
-  if (!confirm('Revoke the share link? Anyone with the current link will no longer be able to view this collection.')) return;
+  const ok = await confirmDialog({
+    title: `Stop sharing "${col.name}"?`,
+    text: 'The current link will stop working. Anyone who has it won\'t be able to view this collection.',
+    confirmLabel: 'Stop sharing',
+    danger: true,
+  });
+  if (!ok) return;
   if (!(await dbDisableSharing(id))) return;
   col.share_token = null;
   render();

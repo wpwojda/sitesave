@@ -2371,3 +2371,5 @@ body.sb-resizing .grid, body.sb-resizing .card { transition: none; animation: no
 
 /* Toasts: interface font, not mono */
 .toast { font-family: 'Geist', sans-serif; letter-spacing: 0; }
+
+.btn-add.btn-danger { background: var(--danger); border-color: var(--danger); color: #fff; }
