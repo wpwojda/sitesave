@@ -2163,7 +2163,9 @@ body.sb-resizing .grid, body.sb-resizing .card { transition: none; animation: no
 .theme-btn:active, .grid-btn:active, .filter-btn:active, .preview-btn:active,
 .preview-btn-primary:active, .preview-btn-secondary:active, .foot-more:active { transform: scale(.96); }
 .ca:active { transform: scale(.92); }
-.sb-item:active, .sheet-item:active { transform: scale(.985); }
+/* No press-shrink on sidebar / sheet rows: shrinking a row pushed its open ⋯ menu
+   behind the rows below, so clicks on Share / Revoke were lost */
+.sb-item:has(.col-dropdown:not(.hidden)) { position: relative; z-index: 450; }
 
 /* Theme toggle: the icon turns as it switches */
 .theme-btn svg { transition: transform .4s cubic-bezier(.34,1.56,.64,1); }
