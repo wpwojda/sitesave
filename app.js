@@ -1185,9 +1185,6 @@ function card(b, i) {
   // Tag chips removed from cards — filtering via pills/sidebar only
   const actions = isPlaceholder ? '' : `
     <div class="card-actions">
-      <div class="ca ca-more" role="button" aria-label="Actions"
-           onclick="event.stopPropagation();toggleCardActions(this)"
-           title="Actions">⋯</div>
       <div class="ca ${b.fav ? 'fav-on' : ''}"
            onclick="event.stopPropagation();toggleFav('${b.id}')"
            title="${b.fav ? 'Remove from favourites' : 'Add to favourites'}">${b.fav ? '♥' : '♡'}</div>
@@ -1219,24 +1216,75 @@ function card(b, i) {
              onerror="this.style.display='none'" loading="lazy">
       </div>
       <span class="foot-name">${x(b.name)}</span>
+      ${isPlaceholder ? '' : `<button class="foot-more" aria-label="Options for ${x(b.name)}" aria-expanded="false"
+        onclick="event.stopPropagation();toggleCardMenu(this)">⋯</button>`}
     </div>
-
+    ${isPlaceholder ? '' : `<div class="card-menu" onclick="event.stopPropagation()">
+      <button class="cm-btn" onclick="toggleFav('${b.id}')">${b.fav ? '♥ Unfavourite' : '♡ Favourite'}</button>
+      <button class="cm-btn" onclick="openModal('${b.id}')">✎ Edit</button>
+      <button class="cm-btn cm-del" onclick="delBM('${b.id}')">Remove</button>
+    </div>`}
   </div>
 </div>`;
 }
 
-// Phones: card actions sit behind one ⋯ button so screenshots stay clear
-function toggleCardActions(btn) {
-  const wrap = btn.closest('.card-actions');
-  const isOpen = wrap.classList.contains('open');
-  document.querySelectorAll('.card-actions.open').forEach(el => el.classList.remove('open'));
-  if (!isOpen) wrap.classList.add('open');
+// Phones: card options open as a labelled row under the card
+function toggleCardMenu(btn) {
+  const card = btn.closest('.card');
+  const isOpen = card.classList.contains('menu-open');
+  document.querySelectorAll('.card.menu-open').forEach(c => {
+    c.classList.remove('menu-open');
+    c.querySelector('.foot-more')?.setAttribute('aria-expanded', 'false');
+  });
+  if (!isOpen) { card.classList.add('menu-open'); btn.setAttribute('aria-expanded', 'true'); }
 }
 document.addEventListener('click', e => {
-  if (!e.target.closest('.card-actions')) {
-    document.querySelectorAll('.card-actions.open').forEach(el => el.classList.remove('open'));
+  if (!e.target.closest('.card-menu, .foot-more')) {
+    document.querySelectorAll('.card.menu-open').forEach(c => c.classList.remove('menu-open'));
   }
 });
+
+// ── RESIZABLE SIDEBAR (desktop) ───────────────────────────────
+// Drag the sidebar's right edge to change its width; double-click to reset.
+const SB_MIN = 180, SB_MAX = 360, SB_DEFAULT = 200;
+function setSidebarWidth(w) {
+  w = Math.round(Math.min(SB_MAX, Math.max(SB_MIN, w)));
+  document.documentElement.style.setProperty('--sb-w', w + 'px');
+  return w;
+}
+try { const saved = parseInt(localStorage.getItem('sitesave-sb-w'), 10); if (saved) setSidebarWidth(saved); } catch (e) {}
+function initSidebarResize() {
+  const aside = document.querySelector('aside');
+  if (!aside || aside.nextElementSibling?.classList.contains('sb-resize')) return;
+  const h = document.createElement('div');
+  h.className = 'sb-resize';
+  h.title = 'Drag to resize · double-click to reset';
+  h.setAttribute('role', 'separator'); h.setAttribute('aria-orientation', 'vertical');
+  aside.after(h); // sits on the sidebar's edge, outside its scroll area
+  let startX = 0, startW = 0, w = 0;
+  const move = e => { w = setSidebarWidth(startW + e.clientX - startX); };
+  const up = () => {
+    document.body.classList.remove('sb-resizing');
+    window.removeEventListener('pointermove', move);
+    window.removeEventListener('pointerup', up);
+    try { localStorage.setItem('sitesave-sb-w', w); } catch (e) {}
+    if (!S.pillsExpanded) renderPills();
+  };
+  h.addEventListener('pointerdown', e => {
+    e.preventDefault();
+    startX = e.clientX; startW = aside.getBoundingClientRect().width; w = startW;
+    document.body.classList.add('sb-resizing');
+    window.addEventListener('pointermove', move);
+    window.addEventListener('pointerup', up);
+  });
+  h.addEventListener('dblclick', () => {
+    setSidebarWidth(SB_DEFAULT);
+    try { localStorage.removeItem('sitesave-sb-w'); } catch (e) {}
+    if (!S.pillsExpanded) renderPills();
+  });
+}
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initSidebarResize);
+else initSidebarResize();
 
 // ── SCREENSHOT LOADING ────────────────────────────────────────
 // ── SCREENSHOT LAZY LOADING ──────────────────────────────────
@@ -1299,6 +1347,7 @@ function retryScreenshot(id, url) {
   img.src = `${WORKER_URL}/?url=${encodeURIComponent(url)}&bust=${Date.now()}`;
 }
 function openPreview(id) {
+  setPreviewLive(false);
   const b = BM.find(b => b.id == id);
   if (!b) return;
   const h = host(b.url);
@@ -1358,7 +1407,13 @@ function setLiveBtn(mode, b) {
   });
 }
 
+// Phone preview: the panel hugs the screenshot, and only grows tall for live preview
+function setPreviewLive(on) {
+  document.querySelector('.preview-panel')?.classList.toggle('is-live', !!on);
+}
+
 function showScreenshot(b) {
+  setPreviewLive(false);
   // Tear down iframe
   const iframe = document.getElementById('preview-iframe');
   iframe.onload  = null;
@@ -1384,6 +1439,7 @@ function showScreenshot(b) {
 }
 
 function tryLivePreview(b) {
+  setPreviewLive(true);
   // Flip button to "Screenshot" so user can get back
   setLiveBtn('screenshot', b);
 
@@ -1450,6 +1506,7 @@ function tryLivePreview(b) {
 }
 
 function showPreviewFallback(url, showMsg = true) {
+  setPreviewLive(false);
   document.getElementById('preview-loading').style.display = 'none';
   const iframe = document.getElementById('preview-iframe');
   iframe.onload  = null;
@@ -1472,6 +1529,7 @@ function showPreviewFallback(url, showMsg = true) {
 }
 
 function closePreview() {
+  setPreviewLive(false);
   document.getElementById('preview-ov').classList.add('hidden');
   document.body.style.overflow = '';
   const iframe = document.getElementById('preview-iframe');
@@ -1830,6 +1888,11 @@ function renderPills() {
 function togglePills() {
   S.pillsExpanded = !S.pillsExpanded;
   renderPills();
+  // Newly revealed tags fade in one after another
+  if (S.pillsExpanded) document.querySelectorAll('#pills .pill-tag').forEach((el, i) => {
+    el.style.animationDelay = Math.min(i * 6, 300) + 'ms';
+    el.classList.add('pill-in');
+  });
 }
 
 // Re-fit the pill row when the window changes size
@@ -2101,11 +2164,20 @@ async function toggleFav(id) {
   if (!b) return;
   b.fav = !b.fav;
   await dbUpdate(id, { fav: b.fav });
+  const keepMenu = document.querySelector('.card.menu-open') && document.getElementById('thumb-' + id)?.closest('.card.menu-open');
   render();
+  // Little "pop" on the heart so the change is felt
+  document.querySelectorAll(`[onclick*="toggleFav('${id}')"]`).forEach(el => {
+    el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop');
+  });
+  if (keepMenu) document.getElementById('thumb-' + id)?.closest('.card')?.classList.add('menu-open');
 }
 
 async function delBM(id) {
   if (!confirm('Remove this site?')) return;
+  // Fade the card out before the grid closes the gap
+  const cardEl = document.getElementById('thumb-' + id)?.closest('.card');
+  if (cardEl) { cardEl.classList.add('removing'); await new Promise(r => setTimeout(r, 200)); }
   await dbDelete(id);
   BM = BM.filter(b => b.id != id);
   render(); toast('Removed');
