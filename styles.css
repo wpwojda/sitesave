@@ -2375,3 +2375,9 @@ body.sb-resizing .grid, body.sb-resizing .card { transition: none; animation: no
 .toast { font-family: 'Geist', sans-serif; letter-spacing: 0; }
 
 .btn-add.btn-danger { background: var(--danger); border-color: var(--danger); color: #fff; }
+
+/* ── PRICING: "Everything in Free, plus" line on the Pro card ── */
+.pricing-card-plus {
+  font-size: 13.5px; color: var(--text); font-weight: 500;
+  line-height: 1.5; margin: 0 0 8px;
+}

@@ -16,7 +16,7 @@
 <meta name="twitter:description" content="Sitesave captures a screenshot of every site you save, so you can browse your references visually. For creatives who collect.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600&family=Geist+Mono:wght@300;400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=3.4">
+<link rel="stylesheet" href="styles.css?v=3.5">
 <style>
 .save-limit-warn{display:flex;align-items:flex-start;gap:8px;padding:10px 12px;margin-bottom:12px;background:#fef3cd;border:1px solid #f5c842;border-radius:6px;font-size:13px;color:#7a5c00;line-height:1.45}
 .pro-nudge{display:none;align-items:center;justify-content:space-between;gap:12px;padding:10px 14px;margin:0 0 12px;background:#fef3cd;border:1px solid #f5c842;border-radius:6px;font-size:13px;color:#7a5c00;line-height:1.45}
@@ -97,7 +97,7 @@
   <div class="landing-hero">
     <div class="landing-eyebrow">For creatives who collect</div>
     <h1 class="landing-headline">Save any website.<br>Find it when it matters.</h1>
-    <p class="landing-body">Sitesave captures a screenshot of every site you save, so you can browse your references visually. Organise into collections. Share them with others.</p>
+    <p class="landing-body">Every site you save becomes a screenshot you can browse. Sort them into collections, then share them with a link.</p>
     <div class="landing-actions">
       <div class="landing-btns">
         <button class="btn-add landing-cta" onclick="openAuthModal()">
@@ -334,21 +334,21 @@ loop();
           <div class="pricing-card-price">$0</div>
           <div class="pricing-card-period">forever</div>
           <ul class="pricing-card-list">
-            <li>Up to 50 saved sites</li>
-            <li>Collections &amp; tags</li>
-            <li>Shareable collection links</li>
+            <li>50 saves</li>
+            <li>Screenshot of every save</li>
+            <li>Collections, tags and favourites</li>
+            <li>Share collections with a link</li>
+            <li>Export to a bookmark file</li>
           </ul>
           <button class="btn-ghost pricing-card-btn" onclick="openAuthModal('signup')">Start for free</button>
         </div>
         <div class="pricing-card pricing-card-pro">
           <div class="pricing-card-name">Pro</div>
           <div class="pricing-card-price">$31</div>
-          <div class="pricing-card-period">per year</div>
+          <div class="pricing-card-period">per year · no auto-renewal</div>
+          <p class="pricing-card-plus">Everything in Free, plus:</p>
           <ul class="pricing-card-list">
-            <li>Up to 250 saved sites</li>
-            <li>Collections &amp; tags</li>
-            <li>Shareable collection links</li>
-            <li>Priority support</li>
+            <li>250 saves instead of 50</li>
           </ul>
           <button class="btn-add pricing-card-btn" onclick="startProSignup()">Get Pro now</button>
         </div>
