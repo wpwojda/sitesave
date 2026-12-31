@@ -16,7 +16,7 @@
 <meta name="twitter:description" content="Sitesave captures a screenshot of every site you save, so you can browse your references visually. For creatives who collect.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600&family=Geist+Mono:wght@300;400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=3.6">
+<link rel="stylesheet" href="styles.css?v=3.7">
 <style>
 .save-limit-warn{display:flex;align-items:flex-start;gap:8px;padding:10px 12px;margin-bottom:12px;background:#fef3cd;border:1px solid #f5c842;border-radius:6px;font-size:13px;color:#7a5c00;line-height:1.45}
 .pro-nudge{display:none;align-items:center;justify-content:space-between;gap:12px;padding:10px 14px;margin:0 0 12px;background:#fef3cd;border:1px solid #f5c842;border-radius:6px;font-size:13px;color:#7a5c00;line-height:1.45}
@@ -452,6 +452,16 @@ loop();
       </button>
     </div>
     <div class="pills" id="pills"></div>
+    <div class="save-strip hidden" id="save-strip">
+      <a class="bm-drag" id="save-strip-btn" draggable="true" title="Drag me to your bookmarks bar"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 7v14l-6 -4l-6 4v-14a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4z"/></svg>Save to Sitesave</a>
+      <div class="save-strip-text">
+        <div class="save-strip-title">Save from any site in one click</div>
+        <div class="save-strip-sub">Drag this button to your bookmarks bar, then click it on any website.</div>
+      </div>
+      <button class="save-strip-close" onclick="closeSaveStrip()" aria-label="Close">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6l-12 12"/><path d="M6 6l12 12"/></svg>
+      </button>
+    </div>
     <div class="pro-nudge" id="pro-nudge">
       <span id="pro-nudge-text"></span>
       <button class="pro-nudge-dismiss" onclick="dismissNudge()" title="Dismiss">×</button>
@@ -619,7 +629,7 @@ loop();
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="app.js?v=3.9"></script>
+<script src="app.js?v=4.0"></script>
 <!-- DELETE COLLECTION MODAL -->
 <div class="del-col-ov hidden" id="del-col-ov" onclick="if(event.target===this)closeDelColModal()">
   <div class="del-col-modal">

@@ -117,7 +117,7 @@ async function init() {
   if (_params.get('save')) {
     try {
       sessionStorage.setItem('sitesave-pending-save', JSON.stringify({
-        url: _params.get('save'), title: _params.get('title') || ''
+        url: _params.get('save'), title: _params.get('title') || '', site: _params.get('site') || ''
       }));
     } catch (e) {}
     history.replaceState(null, '', window.location.pathname);
@@ -281,6 +281,7 @@ async function enterApp() {
     return;
   }
   render(); // refresh save counter now that tier is known
+  updateSaveStrip();
   if (openPendingSave()) return; // came from the bookmarks-bar button
   const uid = CURRENT_USER?.id;
   const seenOnboarding = uid ? localStorage.getItem(`sitesave-onboarded-${uid}`) : localStorage.getItem('sitesave-onboarded');
@@ -1857,7 +1858,7 @@ function showShareDialog(col) {
 // page opens Sitesave in a new tab with that page's link and title filled in.
 function saveButtonCode() {
   const base = location.origin.startsWith('http') ? location.origin : 'https://sitesave.co.uk';
-  return "javascript:(function(){window.open('" + base + "/?save='+encodeURIComponent(location.href)+'&title='+encodeURIComponent(document.title),'_blank');})();";
+  return "javascript:(function(){var m=document.querySelector('meta[property=\"og:site_name\"]');window.open('" + base + "/?save='+encodeURIComponent(location.href)+'&title='+encodeURIComponent(document.title)+'&site='+encodeURIComponent(m&&m.content||''),'_blank');})();";
 }
 
 function hasPendingSave() {
@@ -1865,8 +1866,11 @@ function hasPendingSave() {
 }
 
 // "Druid levelling guide - WoW Forever - Maxroll" → "Druid levelling guide"
-function cleanPageTitle(title) {
+// "Latest news, sport and opinion from the Guardian" → "The Guardian" (the site's own short name)
+function cleanPageTitle(title, site) {
   const first = (title || '').split(/\s+[|–—·-]\s+/)[0].trim();
+  site = (site || '').trim();
+  if (site && (first.length > 40 || !first)) return site.length > 60 ? site.slice(0, 57).trim() + '…' : site;
   return first.length > 60 ? first.slice(0, 57).trim() + '…' : first;
 }
 
@@ -1878,11 +1882,11 @@ function openPendingSave() {
   } catch (e) {}
   if (!p || !/^https?:\/\//i.test(p.url || '')) return false;
   openModal();
-  localStorage.setItem('sitesave-bm-installed', '1'); // they're already using the button
+  markSaveButtonInstalled(); // they're already using the button
   const bmTip = document.getElementById('m-bm-tip'); if (bmTip) bmTip.style.display = 'none';
   const fUrl = document.getElementById('f-url');
   fUrl.value = p.url;
-  document.getElementById('f-name').value = cleanPageTitle(p.title);
+  document.getElementById('f-name').value = cleanPageTitle(p.title, p.site);
   hintName();
   if (typeof fUrl.oninput === 'function') fUrl.oninput(); // shows "Already saved" if it's a duplicate
   setTimeout(() => document.getElementById('f-name').focus(), 100);
@@ -1912,7 +1916,37 @@ function showSaveButtonDialog() {
   const a = ov.querySelector('#bm-drag');
   a.setAttribute('href', saveButtonCode());
   a.addEventListener('click', e => { e.preventDefault(); toast('Drag the button to your bookmarks bar'); });
-  a.addEventListener('dragstart', () => { localStorage.setItem('sitesave-bm-installed', '1'); });
+  a.addEventListener('dragstart', markSaveButtonInstalled);
+}
+
+function markSaveButtonInstalled() {
+  localStorage.setItem('sitesave-bm-installed', '1');
+  updateSaveStrip();
+}
+function saveButtonPromptWanted() {
+  return window.innerWidth > 640 && !S.guestMode && !localStorage.getItem('sitesave-bm-installed');
+}
+
+// Strip above the library: shows on desktop until the button is dragged or the strip is closed
+function updateSaveStrip() {
+  const el = document.getElementById('save-strip');
+  if (!el) return;
+  const show = saveButtonPromptWanted() && !localStorage.getItem('sitesave-strip-closed');
+  el.classList.toggle('hidden', !show);
+  if (show) {
+    const a = document.getElementById('save-strip-btn');
+    if (a.getAttribute('href') !== saveButtonCode()) {
+      a.setAttribute('href', saveButtonCode());
+      a.onclick = e => { e.preventDefault(); toast('Drag the button to your bookmarks bar'); };
+      a.ondragstart = markSaveButtonInstalled;
+    }
+  }
+}
+function closeSaveStrip() {
+  localStorage.setItem('sitesave-strip-closed', '1');
+  const el = document.getElementById('save-strip');
+  el.classList.add('strip-out');
+  setTimeout(() => { el.classList.add('hidden'); el.classList.remove('strip-out'); }, 250);
 }
 
 // In-app yes/no window, used instead of the browser's own confirm pop-up
@@ -2165,7 +2199,7 @@ function openModal(id = null) {
   setTimeout(() => document.getElementById('f-url').focus(), 80);
 
   const bmTip = document.getElementById('m-bm-tip');
-  if (bmTip) bmTip.style.display = (!id && window.innerWidth > 640 && !localStorage.getItem('sitesave-bm-installed')) ? '' : 'none';
+  if (bmTip) bmTip.style.display = (!id && saveButtonPromptWanted()) ? '' : 'none';
 
   // Wire up duplicate URL detection on the URL field (new saves only)
   const fUrl = document.getElementById('f-url');
@@ -2339,7 +2373,11 @@ async function saveBM() {
     if (!row) return;
     await dbSetBookmarkCollections(row.id, collections);
     BM.unshift({ id: row.id, url, name, tags, color: S.color, fav: false, date: new Date(row.created_at).getTime(), collections });
-    toast(`Saved ${name}`);
+    if (saveButtonPromptWanted()) {
+      toast(`Saved ${name}`, { label: 'Save faster from any site →', fn: showSaveButtonDialog });
+    } else {
+      toast(`Saved ${name}`);
+    }
     closeModal(); render();
   }
 }
@@ -2478,12 +2516,20 @@ function domainColor(domain) {
 }
 
 let _tt;
-function toast(msg) {
+function toast(msg, action) {
   document.querySelector('.toast')?.remove();
   const el = document.createElement('div');
   el.className = 'toast'; el.textContent = msg;
+  if (action) {
+    // Stays a little longer so there's time to click the link
+    el.classList.add('toast-action');
+    const b = document.createElement('button');
+    b.className = 'toast-link'; b.type = 'button'; b.textContent = action.label;
+    b.onclick = () => { el.remove(); action.fn(); };
+    el.appendChild(b);
+  }
   document.body.appendChild(el);
-  clearTimeout(_tt); _tt = setTimeout(() => el.remove(), 2500);
+  clearTimeout(_tt); _tt = setTimeout(() => el.remove(), action ? 5000 : 2500);
 }
 
 // ── KEYBOARD ──────────────────────────────────────────────────
