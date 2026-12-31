@@ -2269,7 +2269,10 @@ body.sb-resizing .grid, body.sb-resizing .card { transition: none; animation: no
 .ca { display: inline-flex; align-items: center; justify-content: center; }
 .cm-btn .ico { margin-right: 1px; }
 .empty-icon { display: flex; justify-content: center; opacity: .35; }
-.ca.fav-on, .cm-btn .ico[fill="currentColor"] { color: inherit; }
+.cm-btn .ico[fill="currentColor"] { color: inherit; }
+/* Favourited: the filled heart shows in red on the dark button (it had turned black) */
+.ca.fav-on { color: #ff6b6b; }
+.ca.fav-on:hover { color: #ffffff; }
 
 /* 3 · Filters are text links; tags keep the pill shape */
 .pill.pill-link {
