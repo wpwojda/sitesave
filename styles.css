@@ -2123,7 +2123,7 @@ main { flex: 1; min-width: 0; padding: 20px 20px 60px; }
   font-size: 10px; line-height: 1; cursor: pointer;
   align-items: center; justify-content: center;
 }
-#filter-sheet.editing .sheet-pill-del { display: flex; }
+#filter-sheet.editing-tags .sheet-pill-del { display: flex; }
 
 /* Phone preview: fit the screenshot instead of a fixed tall panel; stack the buttons */
 @media (max-width: 640px) {
@@ -2177,7 +2177,7 @@ body.sb-resizing .grid, body.sb-resizing .card { transition: none; animation: no
 .pop { animation: pop .32s cubic-bezier(.34,1.56,.64,1); }
 
 /* Removing a card: it fades and shrinks away */
-.card.removing { opacity: 0; transform: scale(.96); transition: opacity .4s ease, transform .4s ease; pointer-events: none; }
+.card.removing { opacity: 0; transform: scale(.92); transition: opacity .4s ease, transform .4s ease; pointer-events: none; animation: none; }
 
 /* Expanded tags fade in in sequence */
 @keyframes pill-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
@@ -2199,7 +2199,7 @@ body.sb-resizing .grid, body.sb-resizing .card { transition: none; animation: no
 .sheet-new-col {
   width: calc(100% - 16px); margin: 6px 8px 4px; height: 44px;
   display: flex; align-items: center; justify-content: center; gap: 8px;
-  background: none; border: 1px dashed var(--border-md); border-radius: 8px;
+  background: var(--tag-bg); border: none; border-radius: 8px;
   font-family: 'Geist', sans-serif; font-size: 14px; color: var(--text2);
   cursor: pointer; transition: var(--trans), transform .12s ease;
 }
@@ -2207,7 +2207,36 @@ body.sb-resizing .grid, body.sb-resizing .card { transition: none; animation: no
 
 /* Phone preview: comfortable tap sizes */
 @media (max-width: 640px) {
-  .close-btn { width: 44px !important; height: 44px !important; font-size: 16px; }
+  .close-btn { width: 36px !important; height: 36px !important; font-size: 14px; }
   .preview-mobile-footer .preview-btn-primary,
   .preview-mobile-footer .preview-btn-secondary { height: 48px !important; font-size: 15px; }
 }
+
+/* Filter sheet: collection ⋯ menus and Manage tags */
+.sheet-row-more {
+  width: 36px; height: 32px; margin: -4px -6px -4px 4px; flex-shrink: 0;
+  background: none; border: none; border-radius: 6px; cursor: pointer;
+  font-size: 18px; letter-spacing: .05em; color: var(--text3);
+}
+.sheet-col.open .sheet-row-more { background: var(--bg2); color: var(--text); }
+.sheet-col-menu { display: none; gap: 6px; padding: 2px 8px 8px; }
+.sheet-col.open .sheet-col-menu { display: flex; animation: mu .15s ease; }
+.sheet-col-menu .cm-btn {
+  flex: 1; height: 40px; padding: 0 10px;
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  background: var(--surface); border: 1px solid var(--border-md); border-radius: 8px;
+  font-family: 'Geist', sans-serif; font-size: 14px; color: var(--text); cursor: pointer;
+}
+.sheet-col-menu .cm-del { color: var(--danger); }
+.sheet-tag-manage {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 4px 8px 8px;
+}
+.sheet-tag-hint { font-size: 13px; color: var(--text3); visibility: hidden; }
+#filter-sheet.editing-tags .sheet-tag-hint { visibility: visible; }
+.sheet-manage-btn {
+  margin-left: auto; height: 36px; padding: 0 14px; border-radius: 8px;
+  background: var(--tag-bg); border: none; cursor: pointer;
+  font-family: 'Geist', sans-serif; font-size: 14px; color: var(--text2);
+}
+#filter-sheet.editing-tags .sheet-manage-btn { background: var(--accent); color: var(--accent-fg); }

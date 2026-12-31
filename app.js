@@ -1889,7 +1889,11 @@ function togglePills() {
   S.pillsExpanded = !S.pillsExpanded;
   renderPills();
   // Newly revealed tags fade in one after another
-  if (S.pillsExpanded) document.querySelectorAll('#pills .pill-tag').forEach(el => el.classList.add('pill-in'));
+  // Newly revealed tags fade in one after another, at a steady pace
+  if (S.pillsExpanded) document.querySelectorAll('#pills .pill-tag').forEach((el, i) => {
+    el.style.animationDelay = (i * 15) + 'ms';
+    el.classList.add('pill-in');
+  });
 }
 
 // Re-fit the pill row when the window changes size
@@ -2177,8 +2181,7 @@ async function toggleFav(id) {
 
   // Viewing Favourites and just unfavourited? Fade that card out of the list
   if (S.filter === 'fav' && !b.fav && cardEl) {
-    cardEl.classList.add('removing');
-    setTimeout(() => render(), 400);
+    animateCardOut(cardEl).then(afterCardRemoved);
   }
 
   await dbUpdate(id, { fav: b.fav });
@@ -2186,15 +2189,52 @@ async function toggleFav(id) {
 
 async function delBM(id) {
   if (!confirm('Remove this site?')) return;
-  // Fade the card out before the grid closes the gap
   const cardEl = document.getElementById('thumb-' + id)?.closest('.card');
-  if (cardEl) { cardEl.classList.add('removing'); await new Promise(r => setTimeout(r, 400)); }
-  await dbDelete(id);
+  await animateCardOut(cardEl);
   BM = BM.filter(b => b.id != id);
-  render(); toast('Removed');
+  afterCardRemoved();
+  toast('Removed');
+  await dbDelete(id);
 }
 
+// Removal animation: the card fades out, then the others glide into the gap.
+// Done in place so the rest of the library (and its screenshots) isn't redrawn.
+async function animateCardOut(cardEl) {
+  if (!cardEl) return;
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  cardEl.classList.add('removing');
+  await new Promise(r => setTimeout(r, reduce ? 0 : 400));
+  const grid = cardEl.parentElement;
+  const others = [...grid.children].filter(el => el !== cardEl && el.classList.contains('card'));
+  const before = others.map(el => el.getBoundingClientRect());
+  cardEl.remove();
+  if (reduce) return;
+  others.forEach((el, i) => {
+    const a = before[i], b = el.getBoundingClientRect();
+    const dx = a.left - b.left, dy = a.top - b.top;
+    if (!dx && !dy) return;
+    el.style.animation = 'none'; // don't replay the entrance fade
+    el.animate([{ transform: `translate(${dx}px, ${dy}px)` }, { transform: 'none' }],
+      { duration: 450, easing: 'cubic-bezier(.2,.8,.2,1)' });
+  });
+}
 
+// After a card leaves: update counts and tags without rebuilding the grid
+function afterCardRemoved() {
+  if (!visible().length) { render(); return; } // last one gone: show the empty state
+  renderSidebar();
+  renderPills();
+  updateProNudge();
+  const pgCount = document.getElementById('pg-count');
+  if (!pgCount) return;
+  if (CURRENT_USER && S.filter === 'all' && !document.getElementById('q').value.trim()) {
+    const limit = getActiveLimit();
+    pgCount.textContent = limit === Infinity ? `${BM.length} / unlimited saves` : `${BM.length} / ${limit} saves`;
+  } else {
+    const n = visible().length;
+    pgCount.textContent = `${n} site${n !== 1 ? 's' : ''}`;
+  }
+}
 
 // ── STATUS BANNER ─────────────────────────────────────────────
 let _statusVisible = false;
@@ -2481,8 +2521,7 @@ function openFilterSheet() {
 
 function closeFilterSheet() {
   document.getElementById('sheet-ov').classList.add('hidden');
-  document.getElementById('filter-sheet')?.classList.remove('editing');
-  const eb = document.getElementById('sheet-edit-btn'); if (eb) eb.textContent = 'Edit';
+  document.getElementById('filter-sheet')?.classList.remove('editing-tags');
   document.body.style.overflow = '';
   document.getElementById('sheet-confirm')?.remove();
 }
@@ -2524,28 +2563,20 @@ function renderFilterSheet() {
     colEl.innerHTML = COLLECTIONS.map(col => {
       const count = BM.filter(b => (b.collections || []).includes(col.id)).length;
       const on = S.filter === 'col:' + col.id;
-      return `<div class="sheet-item ${on ? 'on' : ''}" onclick="applySheetFilter('col:${col.id}')">
-        <span class="sheet-ico" style="font-size:11px">▤</span>
-        <span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${x(col.name)}</span>
-        <span class="sheet-n">${count}</span>
-        <button class="sheet-action-btn" title="Rename" onclick="event.stopPropagation();renameCollection('${col.id}')">
-          <svg width="15" height="15" viewBox="0 0 15 15" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M10.5 1.5l3 3-9 9H1.5v-3l9-9z"/>
-          </svg>
-        </button>
-        ${col.share_token
-          ? `<button class="sheet-action-btn" title="Copy link" onclick="event.stopPropagation();copyShareLink('${col.share_token}')">
-              <svg width="15" height="15" viewBox="0 0 15 15" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M9 2h4v4M8.5 6.5l4.5-4.5M6 3H3a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1V9"/>
-              </svg>
-             </button>`
-          : `<button class="sheet-action-btn" title="Share" onclick="event.stopPropagation();enableSharing('${col.id}')">
-              <svg width="15" height="15" viewBox="0 0 15 15" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M9 2h4v4M8.5 6.5l4.5-4.5M6 3H3a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1V9"/>
-              </svg>
-             </button>`
-        }
-        <button class="sheet-action-btn sheet-action-del" title="Delete" onclick="event.stopPropagation();deleteCollectionFromSheet('${col.id}')">✕</button>
+      return `<div class="sheet-col" id="sheet-col-${col.id}">
+        <div class="sheet-item ${on ? 'on' : ''}" onclick="applySheetFilter('col:${col.id}')">
+          <span class="sheet-ico" style="font-size:11px">▤</span>
+          <span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${x(col.name)}</span>
+          <span class="sheet-n">${count}</span>
+          <button class="sheet-row-more" aria-label="Options for ${x(col.name)}" onclick="event.stopPropagation();toggleSheetColMenu('${col.id}')">⋯</button>
+        </div>
+        <div class="sheet-col-menu">
+          <button class="cm-btn" onclick="renameCollection('${col.id}')">✎ Rename</button>
+          ${col.share_token
+            ? `<button class="cm-btn" onclick="copyShareLink('${col.share_token}')">Copy link</button>`
+            : `<button class="cm-btn" onclick="enableSharing('${col.id}')">Share</button>`}
+          <button class="cm-btn cm-del" onclick="deleteCollectionFromSheet('${col.id}')">Delete</button>
+        </div>
       </div>`;
     }).join('') + `<button class="sheet-new-col" onclick="createCollection()">
         <svg width="11" height="11" viewBox="0 0 10 10" fill="none"><path d="M5 1v8M1 5h8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
@@ -2581,7 +2612,11 @@ function renderFilterSheet() {
         <button class="sheet-pill ${on ? 'on' : ''}" onclick="applySheetFilter('${js}')">${x(tag)} <span class="sheet-pill-n">${n}</span></button>
         <button class="sheet-pill-del" title="Delete tag" aria-label="Delete tag ${x(tag)}" onclick="event.stopPropagation();deleteTagCategory('${js}')">✕</button>
       </span>`;
-    }).join('') + '</div>';
+    }).join('') + '</div>' +
+    `<div class="sheet-tag-manage">
+      <span class="sheet-tag-hint">Tap ✕ on a tag to delete it</span>
+      <button class="sheet-manage-btn" id="sheet-manage-btn" onclick="toggleTagEdit()">Manage tags</button>
+    </div>`;
   }
 }
 
@@ -2593,12 +2628,20 @@ function filterSheetTags(q) {
   });
 }
 
-// Filter sheet: delete/rename buttons only show in Edit mode
-function toggleSheetEdit() {
+// Filter sheet: each collection's ⋯ opens a labelled row (Rename / Share / Delete)
+function toggleSheetColMenu(id) {
+  const row = document.getElementById('sheet-col-' + id);
+  const isOpen = row.classList.contains('open');
+  document.querySelectorAll('.sheet-col.open').forEach(r => r.classList.remove('open'));
+  if (!isOpen) row.classList.add('open');
+}
+
+// Filter sheet: "Manage tags" shows a ✕ on each tag pill
+function toggleTagEdit() {
   const sheet = document.getElementById('filter-sheet');
-  const on = sheet.classList.toggle('editing');
-  const btn = document.getElementById('sheet-edit-btn');
-  if (btn) btn.textContent = on ? 'Done' : 'Edit';
+  const on = sheet.classList.toggle('editing-tags');
+  const btn = document.getElementById('sheet-manage-btn');
+  if (btn) btn.textContent = on ? 'Done' : 'Manage tags';
 }
 
 // ── MODAL FIELD TIPS ─────────────────────────────────────────
