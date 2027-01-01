@@ -2464,3 +2464,36 @@ body.sb-resizing .grid, body.sb-resizing .card { transition: none; animation: no
   .topbar-r { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
   .topbar-r .filter-btn { justify-content: center; }
 }
+
+/* ═══ ACCOUNT MENU: DELETE ACCOUNT STANDS APART (Jan 2027) ═════ */
+/* Red is only for Delete account, so the other items no longer turn red on hover */
+.signout-btn:hover { color: var(--text); }
+
+/* Extra space and an edge-to-edge line before the destructive action */
+.user-dropdown .danger-div { margin: 10px -6px; background: var(--border-md); }
+.account-sheet .danger-div { margin: 12px -12px; background: var(--border-md); }
+
+.user-dropdown .delete-account-btn,
+.account-sheet .sheet-btn-danger {
+  display: flex; align-items: center; gap: 8px;
+  background: rgba(192,57,43,.08); color: var(--danger) !important;
+  font-weight: 500; opacity: 1;
+}
+[data-theme="dark"] .user-dropdown .delete-account-btn,
+[data-theme="dark"] .account-sheet .sheet-btn-danger {
+  background: rgba(255,107,94,.13); color: #ff8a7d !important;
+}
+.user-dropdown .delete-account-btn:hover,
+.user-dropdown .delete-account-btn:focus-visible,
+.account-sheet .sheet-btn-danger:active,
+[data-theme="dark"] .user-dropdown .delete-account-btn:hover,
+[data-theme="dark"] .user-dropdown .delete-account-btn:focus-visible,
+[data-theme="dark"] .account-sheet .sheet-btn-danger:active {
+  background: var(--danger) !important; color: #fff !important;
+}
+
+/* Account menu icons: same size and gap on every row */
+.user-dropdown .signout-btn:not(.hidden), .account-sheet .sheet-btn:not(.hidden) { display: flex; align-items: center; gap: 8px; }
+.account-sheet .sheet-btn:not(.hidden) { gap: 10px; }
+.menu-star { width: 15px; text-align: center; flex-shrink: 0; }
+.account-sheet .menu-star { width: 17px; }

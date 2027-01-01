@@ -16,7 +16,7 @@
 <meta name="twitter:description" content="Every site you save becomes a screenshot you can browse. Sort them into collections, then share them with a link. Free to start.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600&family=Geist+Mono:wght@300;400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=3.9">
+<link rel="stylesheet" href="styles.css?v=4.1">
 <style>
 .save-limit-warn{display:flex;align-items:flex-start;gap:8px;padding:10px 12px;margin-bottom:12px;background:#fef3cd;border:1px solid #f5c842;border-radius:6px;font-size:13px;color:#7a5c00;line-height:1.45}
 .pro-nudge{display:none;align-items:center;justify-content:space-between;gap:12px;padding:10px 14px;margin:0 0 12px;background:#fef3cd;border:1px solid #f5c842;border-radius:6px;font-size:13px;color:#7a5c00;line-height:1.45}
@@ -66,15 +66,15 @@
       <div class="user-avatar" id="user-avatar" onclick="toggleUserMenu()" title="Account"></div>
       <div class="user-dropdown hidden" id="user-dropdown">
         <div class="user-email" id="user-email"></div>
-        <a class="signout-btn dropdown-get-pro hidden" id="btn-get-pro" href="upgrade.html">✦ Get Pro</a>
+        <a class="signout-btn dropdown-get-pro hidden" id="btn-get-pro" href="upgrade.html"><span class="menu-star" aria-hidden="true">✦</span>Get Pro</a>
         <div class="dropdown-div hidden" id="get-pro-div"></div>
-        <button class="signout-btn" onclick="signOut()">Sign out</button>
+        <button class="signout-btn" onclick="signOut()"><svg class="ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 8v-2a2 2 0 0 0 -2 -2h-7a2 2 0 0 0 -2 2v12a2 2 0 0 0 2 2h7a2 2 0 0 0 2 -2v-2"/><path d="M9 12h12l-3 -3"/><path d="M18 15l3 -3"/></svg>Sign out</button>
         <div class="dropdown-div"></div>
-        <button class="signout-btn" onclick="toggleUserMenu();showSaveButtonDialog()">Save from any site</button>
+        <button class="signout-btn" onclick="toggleUserMenu();showSaveButtonDialog()"><svg class="ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 17l-6 4v-14a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v5"/><path d="M16 19h6"/><path d="M19 16v6"/></svg>Save from any site</button>
         <div class="dropdown-div"></div>
-        <button class="signout-btn" onclick="exportBookmarks()">Export bookmarks</button>
-        <div class="dropdown-div"></div>
-        <button class="signout-btn delete-account-btn" onclick="deleteAccount()">Delete account</button>
+        <button class="signout-btn" onclick="exportBookmarks()"><svg class="ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2 -2v-2"/><path d="M7 11l5 5l5 -5"/><path d="M12 4l0 12"/></svg>Export bookmarks</button>
+        <div class="dropdown-div danger-div"></div>
+        <button class="signout-btn delete-account-btn" onclick="deleteAccount()"><svg class="ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M5 7l1 12a2 2 0 0 0 2 2h8a2 2 0 0 0 2 -2l1 -12"/><path d="M9 7v-3a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v3"/></svg>Delete account</button>
       </div>
     </div>
   </div>
@@ -85,13 +85,13 @@
 <div class="account-sheet hidden" id="account-sheet">
   <div class="sheet-handle"></div>
   <div class="sheet-email" id="sheet-email"></div>
-  <a class="sheet-btn sheet-get-pro hidden" id="sheet-btn-get-pro" href="upgrade.html">✦ Get Pro</a>
+  <a class="sheet-btn sheet-get-pro hidden" id="sheet-btn-get-pro" href="upgrade.html"><span class="menu-star" aria-hidden="true">✦</span>Get Pro</a>
   <div class="sheet-div hidden" id="sheet-get-pro-div"></div>
-  <button class="sheet-btn" onclick="signOut()">Sign out</button>
+  <button class="sheet-btn" onclick="signOut()"><svg class="ico" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 8v-2a2 2 0 0 0 -2 -2h-7a2 2 0 0 0 -2 2v12a2 2 0 0 0 2 2h7a2 2 0 0 0 2 -2v-2"/><path d="M9 12h12l-3 -3"/><path d="M18 15l3 -3"/></svg>Sign out</button>
   <div class="sheet-div"></div>
-  <button class="sheet-btn" onclick="exportBookmarks()">Export bookmarks</button>
-  <div class="sheet-div"></div>
-  <button class="sheet-btn sheet-btn-danger" onclick="deleteAccount()">Delete account</button>
+  <button class="sheet-btn" onclick="exportBookmarks()"><svg class="ico" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2 -2v-2"/><path d="M7 11l5 5l5 -5"/><path d="M12 4l0 12"/></svg>Export bookmarks</button>
+  <div class="sheet-div danger-div"></div>
+  <button class="sheet-btn sheet-btn-danger" onclick="deleteAccount()"><svg class="ico" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M5 7l1 12a2 2 0 0 0 2 2h8a2 2 0 0 0 2 -2l1 -12"/><path d="M9 7v-3a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v3"/></svg>Delete account</button>
 </div>
 
 <!-- LANDING SCREEN -->
