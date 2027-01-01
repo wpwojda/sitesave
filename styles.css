@@ -2445,3 +2445,22 @@ body.sb-resizing .grid, body.sb-resizing .card { transition: none; animation: no
 }
 .toast-link:hover { text-decoration: underline; }
 [data-theme="dark"] .toast-link { color: #0000ee; }
+
+/* ═══ PHONE HEADER + TITLE ROWS (Dec 2026) ════════════════════ */
+@media (max-width: 640px) {
+  /* Row 1: logo, theme, profile · Row 2: search · Row 3: Save site.
+     .app-header is only on index.html, so the other pages keep their header. */
+  .app-header .hdr-r       { display: contents; }
+  .app-header .theme-btn   { order: 1; margin-left: auto; }
+  .app-header #btn-sign-in { order: 2; }
+  .app-header .user-menu   { order: 2; }
+  .app-header .search-wrap { order: 3; }
+  .app-header #btn-save-site { order: 4; flex: 0 0 100%; justify-content: center; }
+
+  /* Name and count always on their own row, sort and filter in equal halves below */
+  .topbar-l, .topbar-r { flex: 0 0 100%; min-width: 0; }
+  .topbar-l .pg-title { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .topbar-l .pg-count { flex-shrink: 0; white-space: nowrap; }
+  .topbar-r { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .topbar-r .filter-btn { justify-content: center; }
+}

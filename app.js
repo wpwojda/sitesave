@@ -1112,7 +1112,7 @@ function renderCards() {
       pgCount.textContent = `${total} / ${limit} saves`;
     }
   } else {
-    pgCount.textContent = `${list.length} site${list.length !== 1 ? 's' : ''}`;
+    pgCount.textContent = `${list.length} save${list.length !== 1 ? 's' : ''}`;
   }
 
   if (!list.length && !S.guestMode) {
@@ -2463,7 +2463,7 @@ function afterCardRemoved() {
     pgCount.textContent = limit === Infinity ? `${BM.length} save${BM.length !== 1 ? 's' : ''}` : `${BM.length} / ${limit} saves`;
   } else {
     const n = visible().length;
-    pgCount.textContent = `${n} site${n !== 1 ? 's' : ''}`;
+    pgCount.textContent = `${n} save${n !== 1 ? 's' : ''}`;
   }
 }
 

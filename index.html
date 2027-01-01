@@ -16,7 +16,7 @@
 <meta name="twitter:description" content="Every site you save becomes a screenshot you can browse. Sort them into collections, then share them with a link. Free to start.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600&family=Geist+Mono:wght@300;400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=3.8">
+<link rel="stylesheet" href="styles.css?v=3.9">
 <style>
 .save-limit-warn{display:flex;align-items:flex-start;gap:8px;padding:10px 12px;margin-bottom:12px;background:#fef3cd;border:1px solid #f5c842;border-radius:6px;font-size:13px;color:#7a5c00;line-height:1.45}
 .pro-nudge{display:none;align-items:center;justify-content:space-between;gap:12px;padding:10px 14px;margin:0 0 12px;background:#fef3cd;border:1px solid #f5c842;border-radius:6px;font-size:13px;color:#7a5c00;line-height:1.45}
@@ -29,7 +29,7 @@
 <body>
 
 <!-- HEADER -->
-<header>
+<header class="app-header">
   <a class="logo" href="#">Sitesave
     <span id="logo-pro-badge" class="logo-pro-badge">Pro</span>
   </a>
@@ -223,7 +223,7 @@
       </div>
     </div>
     <div class="mn">
-      <div class="tb"><span class="pg-t">All</span><span class="pg-c" id="PC">1 site</span></div>
+      <div class="tb"><span class="pg-t">All</span><span class="pg-c" id="PC">1 save</span></div>
       <div class="pls">
         <div class="pl lk on">All</div>
         <div class="pl lk">Favourites</div>
@@ -278,7 +278,7 @@ function mv(el){const q=p(el);cu.style.left=q.x+"px";cu.style.top=q.y+"px";rn.st
 function cl(){rn.classList.remove("pop");void rn.offsetWidth;rn.classList.add("pop")}
 async function ty(el,t,s){el.textContent="";for(let i=0;i<t.length;i++){el.textContent+=t[i];await w(s);}}
 function at(l){const t=document.createElement("span");t.className="tk";t.textContent=l;tf.appendChild(t);requestAnimationFrame(()=>requestAnimationFrame(()=>t.style.opacity="1"))}
-async function rst(){mb.classList.remove("show");uf.textContent="";nf.textContent="";tf.innerHTML="";uf.classList.remove("act");nf.classList.remove("act");tf.classList.remove("act");sn1.style.opacity="0";sn2.style.opacity="0";pn1.style.opacity="0";pn2.style.opacity="0";sc.textContent=window.innerWidth<560?"1":"4";pc.textContent=window.innerWidth<560?"1 site":"4 sites";cu.classList.remove("show");const nc=document.getElementById("NC");if(nc){nc.style.opacity="0";await w(400);nc.remove();}}
+async function rst(){mb.classList.remove("show");uf.textContent="";nf.textContent="";tf.innerHTML="";uf.classList.remove("act");nf.classList.remove("act");tf.classList.remove("act");sn1.style.opacity="0";sn2.style.opacity="0";pn1.style.opacity="0";pn2.style.opacity="0";sc.textContent=window.innerWidth<560?"1":"4";pc.textContent=window.innerWidth<560?"1 save":"4 saves";cu.classList.remove("show");const nc=document.getElementById("NC");if(nc){nc.style.opacity="0";await w(400);nc.remove();}}
 async function loop(){
   await rst();await w(1800);
   cu.style.left="60px";cu.style.top="27px";rn.style.left="60px";rn.style.top="27px";
@@ -293,7 +293,7 @@ async function loop(){
   nc.style.opacity="0";nc.style.transform="translateY(8px)";nc.style.transition="opacity .45s ease,transform .45s ease";
   nc.innerHTML=`<div class="th nb"><img src="data:image/jpeg;base64,${FS64}" style="position:absolute;top:0;left:0;width:100%;height:100%;object-fit:cover"></div><div class="ft"><div class="ft-t"><div class="ft-fv"><img src="https://www.google.com/s2/favicons?domain=fontshare.com&sz=32"></div><div class="ft-nm">Fontshare</div></div></div>`;
   g.appendChild(nc);await w(50);nc.style.opacity="1";nc.style.transform="translateY(0)";
-  sc.textContent=window.innerWidth<560?"2":"5";pc.textContent=window.innerWidth<560?"2 sites":"5 sites";await w(400);
+  sc.textContent=window.innerWidth<560?"2":"5";pc.textContent=window.innerWidth<560?"2 saves":"5 saves";await w(400);
   sn1.style.opacity="1";await w(250);sn2.style.opacity="1";pn1.style.opacity="1";await w(250);pn2.style.opacity="1";
   await w(4500);loop();
 }
@@ -402,7 +402,7 @@ loop();
     <div class="topbar">
       <div class="topbar-l">
         <div class="pg-title" id="pg-title">All</div>
-        <div class="pg-count" id="pg-count">0 sites</div>
+        <div class="pg-count" id="pg-count">0 saves</div>
       </div>
       <div class="topbar-r">
         <div class="grid-btns">
@@ -617,7 +617,7 @@ loop();
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="app.js?v=4.0"></script>
+<script src="app.js?v=4.1"></script>
 <!-- DELETE COLLECTION MODAL -->
 <div class="del-col-ov hidden" id="del-col-ov" onclick="if(event.target===this)closeDelColModal()">
   <div class="del-col-modal">
