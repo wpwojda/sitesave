@@ -690,7 +690,7 @@ main { flex: 1; min-width: 0; padding: 20px 20px 60px; }
   position: absolute; top: calc(100% + 8px); right: 0;
   background: var(--surface); border: 1px solid var(--border-md);
   border-radius: 8px; padding: 6px;
-  min-width: 180px; max-width: 240px;
+  min-width: 180px; max-width: 300px;
   box-shadow: 0 8px 32px rgba(0,0,0,.12);
   z-index: 300;
   animation: mu .15s ease;

@@ -811,6 +811,7 @@ function toggleUserMenu() {
     // Desktop: dropdown
     const dd = document.getElementById('user-dropdown');
     const emailEl = document.getElementById('user-email');
+    if (emailEl) emailEl.title = email; // full address on hover when it's cut off
     if (emailEl) emailEl.textContent = email;
     dd.classList.toggle('hidden');
   }
